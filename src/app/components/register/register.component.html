@@ -1,0 +1,482 @@
+<div class="reg-page">
+
+  <!-- Background slideshow (igual que login) -->
+  <div class="bg-slideshow">
+    @for (img of mobileImages; track img; let i = $index) {
+      <div
+        class="bg-slide mobile-slide"
+        [class.active]="i === currentBgIndex()"
+        [style.backgroundImage]="'url(' + img + ')'">
+      </div>
+    }
+    @for (img of desktopImages; track img; let i = $index) {
+      <div
+        class="bg-slide desktop-slide"
+        [class.active]="i === currentBgIndex()"
+        [style.backgroundImage]="'url(' + img + ')'">
+      </div>
+    }
+    <div class="bg-overlay"></div>
+  </div>
+
+  <!-- Toast error -->
+  @if (error()) {
+    <div class="toast toast-error">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error() }}
+    </div>
+  }
+
+  <div class="reg-scroll">
+    <div class="reg-wrapper">
+
+      <!-- Header -->
+      <div class="reg-header">
+        <a routerLink="/home" class="back-link" aria-label="Volver al inicio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </a>
+        <div class="reg-logo">
+          <img src="/img/clubify-logo-blackbg.svg" alt="Clubify" class="reg-logo-img">
+          <span class="reg-logo-text">Clubify</span>
+        </div>
+        <div class="reg-header-spacer"></div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="stepper">
+        @for (n of steps; track n; let last = $last) {
+          <div class="step-circle"
+               [class.step-done]="isStepDone(n)"
+               [class.step-active]="isStepActive(n)">
+            {{ isStepDone(n) ? '✓' : n }}
+          </div>
+          @if (!last) {
+            <div class="step-line" [class.step-line-done]="isStepDone(n)"></div>
+          }
+        }
+      </div>
+
+      <!-- Wrapper animado de los pasos -->
+      <div class="step-content" [class]="contentClass()">
+
+      <!-- ── STEP 1: Cuenta ──────────────────────────────────── -->
+      @if (step() === 1) {
+      <div>
+        <h1 class="step-title">Crea tu cuenta</h1>
+        <p class="step-subtitle">Estos serán tus datos de acceso a Clubify.</p>
+
+        <form [formGroup]="accountForm" class="reg-form" (ngSubmit)="next()">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="reg-nombres">Nombre <span class="req">*</span></label>
+              <input id="reg-nombres" formControlName="nombres" type="text" placeholder="Tu nombre"
+                [class.field-invalid]="accountForm.get('nombres')?.invalid && accountForm.get('nombres')?.touched">
+              @if (fieldError(accountForm, 'nombres')) {
+                <span class="field-error">{{ fieldError(accountForm, 'nombres') }}</span>
+              }
+            </div>
+            <div class="form-field">
+              <label for="reg-apellidos">Apellido <span class="req">*</span></label>
+              <input id="reg-apellidos" formControlName="apellidos" type="text" placeholder="Tu apellido"
+                [class.field-invalid]="accountForm.get('apellidos')?.invalid && accountForm.get('apellidos')?.touched">
+              @if (fieldError(accountForm, 'apellidos')) {
+                <span class="field-error">{{ fieldError(accountForm, 'apellidos') }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-email">Correo electrónico <span class="req">*</span></label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <input id="reg-email" formControlName="email" type="email" placeholder="tu@correo.com"
+                [class.field-invalid]="accountForm.get('email')?.invalid && accountForm.get('email')?.touched">
+            </div>
+            @if (fieldError(accountForm, 'email')) {
+              <span class="field-error">{{ fieldError(accountForm, 'email') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="reg-password">Contraseña <span class="req">*</span></label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input id="reg-password" formControlName="password" [type]="showPass() ? 'text' : 'password'" placeholder="Mínimo 8 caracteres"
+                [class.field-invalid]="accountForm.get('password')?.invalid && accountForm.get('password')?.touched">
+              <button type="button" class="toggle-pass" (click)="togglePass()">
+                @if (!showPass()) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (fieldError(accountForm, 'password')) {
+              <span class="field-error">{{ fieldError(accountForm, 'password') }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="reg-cpassword">Confirmar contraseña <span class="req">*</span></label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input id="reg-cpassword" formControlName="confirmPassword" [type]="showCPass() ? 'text' : 'password'" placeholder="Repite tu contraseña"
+                [class.field-invalid]="accountForm.get('confirmPassword')?.touched && accountForm.hasError('passwordMismatch')">
+              <button type="button" class="toggle-pass" (click)="toggleCPass()">
+                @if (!showCPass()) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (accountForm.get('confirmPassword')?.touched && accountForm.hasError('passwordMismatch')) {
+              <span class="field-error">Las contraseñas no coinciden</span>
+            }
+          </div>
+        </form>
+
+        <p class="login-link">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+      </div>
+      }
+
+      <!-- ── STEP 2: Deporte ────────────────────────────────── -->
+      @if (step() === 2) {
+      <div>
+        <h1 class="step-title">¿Cuál es tu deporte?</h1>
+        <p class="step-subtitle">Selecciona uno para definir la configuración inicial de tu club.</p>
+
+        <div class="sport-grid">
+          @for (d of deportes; track d.key) {
+            <div class="sport-card"
+              [class.card-selected]="deporte() === d.key"
+              (click)="selectDeporte(d.key)" onkeypress="">
+              @if (deporte() === d.key) {
+                <div class="card-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="13" height="13"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+              }
+              <div class="sport-img-wrap">
+                <img [src]="d.img" [alt]="d.label" class="sport-img">
+              </div>
+              <h3>{{ d.label }}</h3>
+              <p>{{ d.desc }}</p>
+            </div>
+          }
+        </div>
+      </div>
+      }
+
+      <!-- ── STEP 3: Tamaño ─────────────────────────────────── -->
+      @if (step() === 3) {
+      <div>
+        <h1 class="step-title">Tamaño del club</h1>
+        <p class="step-subtitle">Cuéntanos cómo es tu club para personalizar tu experiencia.</p>
+
+        <div class="size-list">
+          @for (t of tamanos; track t.key) {
+            <div class="size-card"
+              [class.card-selected]="tamano() === t.key"
+              (click)="tamano.set(t.key)" onkeypress="">
+              <img [src]="t.img" [alt]="t.label" class="size-img">
+              <div class="size-info">
+                <h3>{{ t.label }}</h3>
+                <p>{{ t.desc }}</p>
+                <span class="size-badge">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                  {{ t.badge }}
+                </span>
+              </div>
+              <div class="size-radio" [class.size-radio-selected]="tamano() === t.key">
+                @if (tamano() === t.key) {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" width="13" height="13"><path d="M20 6L9 17l-5-5"/></svg>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="info-note">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" class="note-icon">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          <p>Podrás cambiar esta configuración más adelante en los ajustes del club.</p>
+        </div>
+      </div>
+      }
+
+      <!-- ── STEP 4: Datos del club ─────────────────────────── -->
+      @if (step() === 4) {
+      <div>
+        <h1 class="step-title">Tu club</h1>
+        <p class="step-subtitle">Ingresa los datos básicos de tu club deportivo.</p>
+
+        <form [formGroup]="clubForm" class="reg-form" (ngSubmit)="next()">
+          <div class="form-field">
+            <label for="reg-nombreClub">Nombre del club <span class="req">*</span></label>
+            <input id="reg-nombreClub" formControlName="nombreClub" type="text" placeholder="Ej. Club Deportivo Estrella"
+              [class.field-invalid]="clubForm.get('nombreClub')?.invalid && clubForm.get('nombreClub')?.touched">
+            @if (fieldError(clubForm, 'nombreClub')) {
+              <span class="field-error">{{ fieldError(clubForm, 'nombreClub') }}</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="reg-ciudad">Ciudad</label>
+              <input id="reg-ciudad" formControlName="ciudad" type="text" placeholder="Ej. Bogotá">
+            </div>
+            <div class="form-field">
+              <label for="reg-departamento">Departamento</label>
+              <input id="reg-departamento" formControlName="departamento" type="text" placeholder="Ej. Cundinamarca">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="reg-telefono">Teléfono</label>
+              <input id="reg-telefono" formControlName="telefono" type="tel" placeholder="Ej. 3001234567"
+                [class.field-invalid]="clubForm.get('telefono')?.invalid && clubForm.get('telefono')?.touched">
+              @if (fieldError(clubForm, 'telefono')) {
+                <span class="field-error">{{ fieldError(clubForm, 'telefono') }}</span>
+              }
+            </div>
+            <div class="form-field">
+              <label for="reg-nit">NIT <span class="opt">(opcional)</span></label>
+              <input id="reg-nit" formControlName="nit" type="text" placeholder="Ej. 900123456-1">
+            </div>
+          </div>
+        </form>
+      </div>
+      }
+
+      <!-- ── STEP 5: Verificación de correo ─────────────────────── -->
+      @if (step() === 5) {
+      <div>
+        <h1 class="step-title">Verifica tu correo</h1>
+        <p class="step-subtitle">Enviamos un código de 6 dígitos a <strong>{{ emailRegistro }}</strong></p>
+
+        <!-- 6 casillas -->
+        <div class="codigo-row" (paste)="onCodigoPaste($event)">
+          @for (c of codigo(); track $index) {
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              autocomplete="one-time-code"
+              class="codigo-box"
+              [class.field-invalid]="error()"
+              [value]="c"
+              (input)="onCodigoInput($index, $event)"
+              (keydown)="onCodigoKeydown($index, $event)">
+          }
+        </div>
+
+        @if (error()) {
+          <p class="field-error text-center">{{ error() }}</p>
+        }
+
+        <button type="button" class="btn-continue codigo-verificar"
+                (click)="verificarCodigo()"
+                [disabled]="verificando() || codigoCompleto().length !== 6">
+          @if (!verificando()) {
+            <span>Verificar</span>
+          } @else {
+            <span class="spinner"></span>
+          }
+        </button>
+
+        <!-- Reenviar -->
+        <p class="codigo-reenviar">
+          ¿No recibiste el código?
+          @if (cooldown() > 0) {
+            <span class="codigo-reenviar-wait">Reenviar en {{ cooldown() }}s</span>
+          } @else {
+            <button type="button" class="codigo-reenviar-btn"
+                    (click)="reenviar()" [disabled]="reenviando()">
+              {{ reenviando() ? 'Reenviando…' : 'Reenviar código' }}
+            </button>
+          }
+        </p>
+      </div>
+      }
+
+      <!-- ── STEP 6: Carnet ────────────────────────────────────── -->
+      @if (step() === 6) {
+      <div>
+        <h1 class="step-title">¡Todo listo!</h1>
+        <p class="step-subtitle">Tu club fue creado correctamente.</p>
+
+        <div class="carnet-stack">
+          <!-- Tarjeta de fondo (efecto profundidad) -->
+          <div class="carnet-shadow-card"></div>
+
+          <!-- Tarjeta principal con borde animado -->
+          <div class="carnet-wrapper">
+            <div class="carnet">
+
+              <!-- Header: logo izq · badge der -->
+              <div class="carnet-top">
+                <div class="carnet-brand">
+                  <img src="/img/clubify-logo-blackbg.svg" alt="Clubify" class="carnet-logo">
+                  <span class="carnet-brand-name">Clubify</span>
+                </div>
+                <div class="carnet-badge">CARNET DEL CLUB</div>
+              </div>
+
+              <!-- Cuerpo -->
+              <div class="carnet-body">
+
+                <!-- Columna izquierda: avatar · tipo de club -->
+                <div class="carnet-left">
+                  <div class="carnet-avatar-ring">
+                    <div class="carnet-avatar-inner">
+                      <img [src]="tamanoImg()" [alt]="tamanoLabel()" class="carnet-avatar-img">
+                    </div>
+                  </div>
+                  <span class="carnet-field-label">TIPO DE CLUB</span>
+                  <span class="carnet-tamano-value">{{ tamanoLabel() }}</span>
+                </div>
+
+                <!-- Columna derecha: datos -->
+                <div class="carnet-right">
+
+                  <!-- Club -->
+                  <span class="carnet-field-label">CLUB</span>
+                  <span class="carnet-field-name">{{ clubForm.get('nombreClub')?.value }}</span>
+
+                  <!-- Correo -->
+                  <div class="carnet-info-row">
+                    <div class="carnet-icon-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="carnet-field-label">CORREO</span>
+                      <span class="carnet-field-value">{{ accountForm.get('email')?.value }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Deporte | Ciudad -->
+                  <div class="carnet-two-cols">
+                    <div class="carnet-info-row">
+                      <div class="carnet-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+                          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <span class="carnet-field-label">DEPORTE</span>
+                        <span class="carnet-field-value">{{ deporteLabel() }}</span>
+                      </div>
+                    </div>
+                    @if (clubForm.get('ciudad')?.value) {
+                      <div class="carnet-col-sep"></div>
+                      <div class="carnet-info-row">
+                        <div class="carnet-icon-wrap">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                          </svg>
+                        </div>
+                        <div>
+                          <span class="carnet-field-label">CIUDAD</span>
+                          <span class="carnet-field-value">{{ clubForm.get('ciudad')?.value }}</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Administrador -->
+                  <div class="carnet-info-row">
+                    <div class="carnet-icon-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="carnet-field-label">ADMINISTRADOR</span>
+                      <span class="carnet-field-value">{{ accountForm.get('nombres')?.value }} {{ accountForm.get('apellidos')?.value }}</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+
+      </div><!-- /step-content wrapper -->
+
+      <!-- ── Navegación ──────────────────────────────────────── -->
+      <div class="reg-nav">
+
+        <!-- Pasos 1-4: Continuar -->
+        @if (step() <= 4) {
+          <button class="btn-continue" (click)="next()" [disabled]="loading()">
+            @if (!loading()) {
+              <span>
+                Continuar
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="17" height="17">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            } @else {
+              <span class="spinner"></span>
+            }
+          </button>
+        }
+
+        <!-- Paso 6 (carnet): ir al dashboard -->
+        @if (step() === 6) {
+          <button class="btn-continue" (click)="irAlDashboard()">
+            <span>
+              Ir al panel
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="17" height="17">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </span>
+          </button>
+        }
+
+        <!-- Volver: disponible en pasos 2-4 (no en verificación ni carnet) -->
+        @if (step() > 1 && step() <= 4) {
+          <button class="btn-back" (click)="back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+            Volver
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,224 @@
+<div class="min-h-screen app-depth-bg text-app font-sans">
+
+  <!-- ── CABECERA DEL PANEL ──────────────────────────────────── -->
+  <header class="sticky top-0 z-30 nav-fixed border-b border-app backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-theme flex items-center justify-center">
+          <mat-icon class="icon-md text-white">security</mat-icon>
+        </div>
+        <div>
+          <p class="text-sm font-black text-app leading-tight">Super Administración</p>
+          <p class="text-[11px] text-app-2 leading-tight">Gestión de clubes</p>
+        </div>
+      </div>
+      <button mat-stroked-button (click)="cerrarSesion()">
+        <mat-icon class="icon-md">logout</mat-icon>
+        <span class="hidden sm:inline ml-1">Salir</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-5">
+
+    <!-- ── NAV INTERNO ────────────────────────────────────────── -->
+    <div class="flex items-center gap-1 bg-surface-2 border border-app rounded-2xl p-1 w-fit">
+      <a routerLink="/admin/clubes"
+         class="px-4 py-2 rounded-xl text-sm font-bold transition-all bg-gradient-theme text-white shadow-app">
+        Clubes
+      </a>
+      <a routerLink="/admin/suscripciones"
+         class="px-4 py-2 rounded-xl text-sm font-bold transition-all text-app-2 hover:text-app hover:bg-surface-3">
+        Suscripciones
+      </a>
+    </div>
+
+    <!-- ── TÍTULO ─────────────────────────────────────────────── -->
+    <div>
+      <h1 class="text-2xl font-black text-app tracking-tight">Clubes</h1>
+      <p class="text-sm font-medium text-app-2">Administra todos los clubes de la plataforma</p>
+    </div>
+
+    <!-- ── FILTROS ────────────────────────────────────────────── -->
+    <form [formGroup]="filtrosForm"
+          class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center card-glow-hero">
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Buscar</mat-label>
+        <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+        <input matInput formControlName="busqueda" placeholder="Nombre, email, NIT o ciudad..." />
+      </mat-form-field>
+
+      <mat-form-field class="field-compact w-full sm:w-48">
+        <mat-label>Estado</mat-label>
+        <mat-icon matPrefix class="icon-prefix">filter_list</mat-icon>
+        <mat-select formControlName="activo">
+          @for (e of estados; track e.value) {
+            <mat-option [value]="e.value">{{ e.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </form>
+
+    <!-- ── LOADING ────────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-20 gap-3">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="text-xs font-semibold text-app-2">Cargando clubes...</p>
+      </div>
+
+    <!-- ── VACÍO ──────────────────────────────────────────────── -->
+    } @else if (clubes().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 gap-4">
+        <div class="w-20 h-20 rounded-3xl bg-surface flex items-center justify-center border border-app">
+          <mat-icon class="text-app-3 icon-3xl">domain_disabled</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-base font-black text-app mb-1">Sin clubes</p>
+          <p class="text-sm text-app-2">No hay clubes con los filtros aplicados</p>
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- ── CARDS — móvil ────────────────────────────────────── -->
+      <div class="flex flex-col gap-3 sm:hidden">
+        @for (c of clubes(); track c.id) {
+          <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3 card-glow-corner">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-theme-faded flex items-center justify-center flex-shrink-0">
+                <mat-icon class="icon-md text-theme-light">domain</mat-icon>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-black text-app truncate">{{ c.nombre }}</p>
+                <p class="text-xs text-app-3 truncate">{{ c.ciudad }} · {{ c.deporte }}</p>
+              </div>
+              <button mat-icon-button [matMenuTriggerFor]="cardMenu">
+                <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+              </button>
+              <mat-menu #cardMenu="matMenu" class="app-menu">
+                <button mat-menu-item (click)="verDetalle(c)">
+                  <mat-icon>visibility</mat-icon>Ver detalle
+                </button>
+                <button mat-menu-item (click)="toggleEstado(c)">
+                  <mat-icon>{{ c.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                  {{ c.activo ? 'Deshabilitar' : 'Habilitar' }}
+                </button>
+              </mat-menu>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-app">
+              <div class="flex items-center gap-3 text-xs font-bold text-app-2">
+                <span class="flex items-center gap-1"><mat-icon class="icon-sm text-app-3">location_on</mat-icon>{{ c.totalSedes }}</span>
+                <span class="flex items-center gap-1"><mat-icon class="icon-sm text-app-3">group</mat-icon>{{ c.totalUsuarios }}</span>
+                <span class="flex items-center gap-1"><mat-icon class="icon-sm text-app-3">sports_martial_arts</mat-icon>{{ c.totalDeportistas }}</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                    [class]="c.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" [class]="c.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+                {{ c.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- ── TABLA — desktop ──────────────────────────────────── -->
+      <div class="hidden sm:block border border-app rounded-2xl overflow-hidden overflow-x-auto card-glow-hero">
+        <table mat-table [dataSource]="clubes()" class="w-full">
+
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Club</th>
+            <td mat-cell *matCellDef="let c">
+              <div class="flex items-center gap-2 py-1">
+                <div class="w-8 h-8 rounded-lg bg-theme-faded flex items-center justify-center flex-shrink-0">
+                  <mat-icon class="icon-sm text-theme-light">domain</mat-icon>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-black text-app truncate">{{ c.nombre }}</p>
+                  <p class="text-xs text-app-3 truncate">{{ c.email }}</p>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ciudad">
+            <th mat-header-cell *matHeaderCellDef>Ubicación</th>
+            <td mat-cell *matCellDef="let c">
+              <span class="text-sm text-app-2">{{ c.ciudad }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="deporte">
+            <th mat-header-cell *matHeaderCellDef>Deporte</th>
+            <td mat-cell *matCellDef="let c">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-surface-3 text-app-2 capitalize">
+                {{ c.deporte }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totales">
+            <th mat-header-cell *matHeaderCellDef>Sedes · Usuarios · Deportistas</th>
+            <td mat-cell *matCellDef="let c">
+              <div class="flex items-center gap-3 text-sm font-bold text-app-2">
+                <span class="flex items-center gap-1" matTooltip="Sedes"><mat-icon class="icon-sm text-app-3">location_on</mat-icon>{{ c.totalSedes }}</span>
+                <span class="flex items-center gap-1" matTooltip="Usuarios"><mat-icon class="icon-sm text-app-3">group</mat-icon>{{ c.totalUsuarios }}</span>
+                <span class="flex items-center gap-1" matTooltip="Deportistas"><mat-icon class="icon-sm text-app-3">sports_martial_arts</mat-icon>{{ c.totalDeportistas }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let c">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                    [class]="c.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+                <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" [class]="c.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+                {{ c.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let c">
+              <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu" class="app-menu">
+                <button mat-menu-item (click)="verDetalle(c)">
+                  <mat-icon>visibility</mat-icon>Ver detalle
+                </button>
+                <button mat-menu-item (click)="toggleEstado(c)">
+                  <mat-icon>{{ c.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                  {{ c.activo ? 'Deshabilitar' : 'Habilitar' }}
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"
+              class="hover:bg-surface-2 transition-colors cursor-pointer"
+              (click)="verDetalle(row)" onkeypress=""></tr>
+        </table>
+      </div>
+
+      <!-- ── PAGINACIÓN ───────────────────────────────────────── -->
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold text-app-2">{{ rangoTexto() }}</p>
+        <div class="flex items-center gap-2">
+          <button mat-stroked-button [disabled]="pagina() <= 1" (click)="paginaAnterior()">
+            <mat-icon class="icon-md">chevron_left</mat-icon>
+          </button>
+          <span class="text-xs font-bold text-app-2 px-2">{{ pagina() }} / {{ totalPaginas() }}</span>
+          <button mat-stroked-button [disabled]="pagina() >= totalPaginas()" (click)="paginaSiguiente()">
+            <mat-icon class="icon-md">chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+
+    }
+
+  </div>
+</div>

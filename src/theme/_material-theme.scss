@@ -1,0 +1,28 @@
+@use '@angular/material' as mat;
+@use 'theme-colors' as clubify-colors;
+
+$light-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: clubify-colors.$primary-palette,
+    tertiary: clubify-colors.$tertiary-palette,
+  ),
+  typography: (
+    plain-family: 'Nunito, Segoe UI, sans-serif',
+    brand-family: 'Nunito, Segoe UI, sans-serif',
+  ),
+  density: (scale: 0),
+));
+
+$dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: clubify-colors.$primary-palette,
+    tertiary: clubify-colors.$tertiary-palette,
+  ),
+  typography: (
+    plain-family: 'Nunito, Segoe UI, sans-serif',
+    brand-family: 'Nunito, Segoe UI, sans-serif',
+  ),
+  density: (scale: 0),
+));

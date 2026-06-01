@@ -1,0 +1,1302 @@
+@use '@angular/material' as mat;
+@use 'theme/material-theme' as clubify;
+@use 'theme/variables' as vars;
+@use "tailwindcss";
+
+@include mat.core();
+
+html {
+  @include mat.all-component-themes(clubify.$light-theme);
+}
+
+.dark-theme {
+  @include mat.all-component-colors(clubify.$dark-theme);
+}
+
+@theme {
+  --color-lila-50:  #f5f0fc;
+  --color-lila-100: #e8dbf7;
+  --color-lila-200: #d4bdf2;
+  --color-lila-300: #ba97ea;
+  --color-lila-400: #a376e0;
+  --color-lila-500: #8b5cd4;
+  --color-lila-600: #7848c4;
+  --color-lila-700: #6337b0;
+  --color-lila-800: #502a96;
+  --color-lila-900: #371c74;
+
+  --color-accent-light: #e9d5ff;
+  --color-accent:       #c084fc;
+  --color-accent-dark:  #9333ea;
+
+  --color-cool-50:  #fafafa;
+  --color-cool-100: #f4f4f6;
+  --color-cool-200: #e8e8ed;
+  --color-cool-300: #d1d1db;
+  --color-cool-400: #a8a8b8;
+  --color-cool-500: #7f7f96;
+  --color-cool-600: #5c5c73;
+  --color-cool-700: #434358;
+  --color-cool-800: #2d2d3d;
+  --color-cool-900: #1a1a28;
+
+  --color-surface:      #ffffff;
+  --color-surface-soft: #f8f7fc;
+  --color-surface-warm: #f2f0f8;
+
+  --font-sans: 'Poppins', sans-serif;
+
+  --shadow-lila-sm: 0 1px 4px 0 rgba(139, 92, 212, 0.08);
+  --shadow-lila-md: 0 4px 16px 0 rgba(139, 92, 212, 0.12);
+  --shadow-lila-lg: 0 8px 32px 0 rgba(139, 92, 212, 0.16);
+
+  --radius-odr-sm: 6px;
+  --radius-odr-md: 12px;
+  --radius-odr-lg: 20px;
+}
+
+// 5. ESTILOS GLOBALES BASE
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background-color: vars.$white-soft;
+  color: vars.$grey-900;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Scrollbar
+
+// 6. MATERIAL — colores del tema por defecto (sin clases)
+
+// Fondo y borde de todos los form-fields
+.mat-mdc-text-field-wrapper {
+  background: var(--app-surface-4) !important;
+  border-radius: 14px !important;
+}
+
+.mdc-notched-outline__leading,
+.mdc-notched-outline__notch,
+.mdc-notched-outline__trailing {
+  border-color: var(--app-border) !important;
+}
+
+.mat-mdc-form-field:focus-within {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--theme-primary) !important;
+  }
+  .mat-mdc-floating-label,
+  .mdc-floating-label {
+    color: var(--theme-primary) !important;
+  }
+}
+
+// Label
+.mat-mdc-floating-label,
+.mdc-floating-label {
+  color: var(--app-text-2) !important;
+}
+
+// Texto escrito / valor seleccionado
+.mat-mdc-input-element,
+.mat-mdc-select-value-text,
+input.mat-mdc-input-element,
+textarea.mat-mdc-input-element {
+  color: var(--app-text) !important;
+}
+
+// Placeholder
+.mat-mdc-input-element::placeholder { color: var(--app-text-3) !important; }
+
+// Hint / texto de ayuda — adapta a tema claro/oscuro usando la variable del sistema
+.mat-mdc-form-field-hint {
+  color: var(--app-text-2) !important;
+}
+
+// Flecha select
+.mat-mdc-select-arrow { color: var(--app-text-2) !important; }
+
+// Íconos prefix/suffix
+.mat-mdc-form-field-icon-prefix mat-icon,
+.mat-mdc-form-field-icon-suffix mat-icon {
+  color: var(--app-text-2) !important;
+}
+
+// Datepicker toggle
+.mat-datepicker-toggle .mat-mdc-icon-button {
+  color: var(--app-text-2) !important;
+}
+
+// Panel dropdown del select
+.mat-mdc-select-panel {
+  background: var(--app-surface-4) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 12px !important;
+
+  .mat-mdc-option {
+    color: var(--app-text) !important;
+    &:hover { background: var(--app-surface-4) !important; }
+    &.mat-mdc-option-active,
+    &.mdc-list-item--selected {
+      background: var(--app-surface-4) !important;
+      color: var(--theme-primary) !important;
+    }
+  }
+}
+
+// Panel del datepicker
+.mat-datepicker-content {
+  background: var(--app-surface-4) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--app-card-shadow) !important;
+
+  .mat-calendar-body-cell-content { color: var(--app-text) !important; }
+  .mat-calendar-body-selected {
+    background: var(--theme-primary) !important;
+    color: white !important;
+  }
+  .mat-calendar-body-cell:hover .mat-calendar-body-cell-content {
+    background: var(--app-surface-4) !important;
+  }
+  .mat-calendar-arrow { fill: var(--app-text-2) !important; }
+  .mat-calendar-period-button,
+  .mat-calendar-previous-button,
+  .mat-calendar-next-button { color: var(--app-text-2) !important; }
+}
+
+// Checkbox
+.mat-mdc-checkbox {
+  .mdc-checkbox__background { border-color: var(--app-border) !important; }
+  &.mat-mdc-checkbox-checked .mdc-checkbox__background {
+    background-color: var(--theme-primary) !important;
+    border-color: var(--theme-primary) !important;
+  }
+  .mdc-label { color: var(--app-text) !important; }
+}
+
+// Radio
+.mat-mdc-radio-button {
+  .mdc-radio__outer-circle { border-color: var(--app-border) !important; }
+  &.mat-mdc-radio-checked .mdc-radio__outer-circle { border-color: var(--theme-primary) !important; }
+  &.mat-mdc-radio-checked .mdc-radio__inner-circle { background: var(--theme-primary) !important; }
+  .mdc-label { color: var(--app-text) !important; }
+}
+
+// Slide toggle — override directo sobre los elementos visuales MDC
+.mat-mdc-slide-toggle {
+  // Handle (circulito) cuando está activado
+  .mdc-switch.mdc-switch--selected:enabled .mdc-switch__handle::after {
+    background: var(--theme-primary) !important;
+  }
+  .mdc-switch.mdc-switch--selected:enabled:hover .mdc-switch__handle::after,
+  .mdc-switch.mdc-switch--selected:enabled:focus .mdc-switch__handle::after {
+    background: var(--theme-primary) !important;
+  }
+
+  // Track cuando está activado
+  .mdc-switch.mdc-switch--selected:enabled .mdc-switch__track::after {
+    background: color-mix(in srgb, var(--theme-primary) 45%, transparent) !important;
+  }
+
+  // Track cuando está desactivado
+  .mdc-switch:enabled .mdc-switch__track::before {
+    background: var(--app-surface-3) !important;
+  }
+
+  // Ripple
+  .mat-ripple-element {
+    background-color: color-mix(in srgb, var(--theme-primary) 15%, transparent) !important;
+  }
+}
+
+// Chips
+.mat-mdc-chip {
+  background: var(--app-surface-2) !important;
+  color: var(--app-text) !important;
+  border: 1px solid var(--app-border) !important;
+}
+
+// Tooltip
+.mat-mdc-tooltip {
+  background: var(--app-surface-3) !important;
+  color: var(--app-text) !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+
+// Buttons — tokens MDC para que sigan --theme-primary aunque no lleven color="primary"
+.mat-mdc-raised-button,
+.mat-mdc-flat-button {
+  --mdc-filled-button-container-color: var(--theme-primary);
+  --mdc-filled-button-label-text-color: #ffffff;
+  &.mat-primary {
+    background: var(--theme-gradient) !important;
+    color: white !important;
+  }
+  border-radius: 10px !important;
+}
+
+.mat-mdc-outlined-button {
+  --mdc-outlined-button-label-text-color: var(--theme-primary);
+  --mdc-outlined-button-outline-color:    var(--theme-primary);
+  border-color: var(--theme-primary) !important;
+  color: var(--theme-primary) !important;
+  border-radius: 10px !important;
+}
+
+.mat-mdc-button {
+  --mdc-text-button-label-text-color: var(--theme-primary);
+  color: var(--theme-primary) !important;
+}
+
+// Ripple
+.mat-ripple-element {
+  background-color: color-mix(in srgb, var(--theme-primary) 15%, transparent) !important;
+}
+
+//table
+// ─── MAT-TABLE — estilos globales ────────────────────────────
+.mat-mdc-table {
+  width: 100%;
+  background: transparent !important;
+}
+
+.mat-mdc-header-row {
+  background: var(--app-surface-2) !important;
+  border-bottom: 1px solid var(--app-border) !important;
+}
+
+.mat-mdc-header-cell {
+  background: transparent !important;
+  color: var(--app-text-2) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: none !important;
+  padding: 14px 16px !important;
+}
+
+.mat-mdc-row {
+  background: transparent !important;
+  border-bottom: 1px solid var(--app-border) !important;
+  transition: background 150ms;
+
+  &:last-child { border-bottom: none !important; }
+
+  &:hover {
+    background: color-mix(in srgb, var(--theme-primary) 4%, var(--app-surface-2)) !important;
+  }
+}
+
+.mat-mdc-cell {
+  background: transparent !important;
+  color: var(--app-text) !important;
+  border-bottom: none !important;
+  padding: 14px 16px !important;
+  font-size: 13px;
+}
+
+.mat-mdc-no-data-row td {
+  background: transparent !important;
+  border: none !important;
+}
+
+//Botones
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-stroked-button,
+.mat-mdc-flat-button,
+.mat-mdc-icon-button {
+  border-radius: 10px !important;
+}
+
+// Disabled state — todos los botones
+.mat-mdc-raised-button[disabled],
+.mat-mdc-flat-button[disabled] {
+  --mdc-filled-button-disabled-container-color: var(--app-surface-3) !important;
+  --mdc-filled-button-disabled-label-text-color: var(--app-text-3) !important;
+  background: var(--app-surface-3) !important;
+  color: var(--app-text-3) !important;
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+.mat-mdc-outlined-button[disabled] {
+  --mdc-outlined-button-disabled-outline-color: var(--app-border) !important;
+  --mdc-outlined-button-disabled-label-text-color: var(--app-text-3) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text-3) !important;
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+// Spinner dentro de botón
+.btn-spinner {
+  --mdc-circular-progress-active-indicator-color: currentColor !important;
+  display: inline-flex !important;
+  vertical-align: middle !important;
+  circle { stroke: currentColor !important; }
+}
+
+// ─── BOTÓN ADAPTABLE (ícono centrado en móvil, ícono+texto en desktop) ──────
+// Uso: <button mat-raised-button class="btn-responsive"> <mat-icon>add</mat-icon>
+//        <span class="hidden sm:inline ml-1">Texto</span> </button>
+.btn-responsive {
+  @media (max-width: 639px) {
+    min-width: 40px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+
+    mat-icon, .mat-icon {
+      margin-right: 0 !important;
+      margin-left:  0 !important;
+    }
+  }
+}
+
+// ─── FIX: mat-tab-group stacking context ──────────────────────
+// Angular Material sets z-index:1 on the active tab body, creating a
+// stacking context that traps position:fixed modal overlays inside it
+// (makes them lose to the header z-40 / footer z-50 in the root context).
+// With z-index:auto the element no longer creates a stacking context, so
+// position:fixed children at z-[200] compete correctly in the root context.
+// Safe here because all tab groups use <ng-template matTabContent> (lazy),
+// so inactive tabs are never rendered and DOM order handles visual stacking.
+.mat-mdc-tab-body.mat-mdc-tab-body-active {
+  z-index: auto !important;
+}
+
+// ─── APP DIALOG ───────────────────────────────────────────────
+.app-dialog-backdrop {
+  background: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.app-dialog {
+  .mat-mdc-dialog-container {
+    --mdc-dialog-container-color: transparent;
+    box-shadow: none !important;
+    padding: 0 !important;
+
+    .mdc-dialog__surface {
+      background: transparent !important;
+      border-radius: 24px !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      // Centrar el contenido hijo dentro del panel del diálogo
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+  }
+}
+
+// ─── BOTONES SEMÁNTICOS ───────────────────────────────────────
+// Botón de acción destructiva (eliminar, desactivar)
+// red-600 → red-700 garantiza contraste ≥ 4.9:1 con blanco (WCAG AA)
+.mat-mdc-raised-button.btn-danger {
+  background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+  color: #ffffff !important;
+}
+
+// Botón neutral para acciones secundarias (cancelar)
+.mat-mdc-outlined-button.btn-neutral {
+  --mdc-outlined-button-label-text-color: var(--app-text-2) !important;
+  --mdc-outlined-button-outline-color:    var(--app-border) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text-2) !important;
+}
+
+// ─── MAT-STEPPER ──────────────────────────────────────────────
+.crear-deportista-stepper {
+  // El stepper ocupa todo el espacio disponible y permite que su
+  // contenido interno haga scroll sin que desborde el dialog.
+  &.mat-stepper-horizontal {
+    background:     transparent !important;
+    display:        flex !important;
+    flex-direction: column !important;
+    flex:           1 !important;
+    min-height:     0 !important;
+  }
+
+  // Wrapper interno (header + content container) — por defecto Material lo
+  // deja con `min-height: auto`, lo que permite que se expanda más allá del
+  // padre y rompa el scroll. Forzamos `min-height: 0` para que respete el
+  // tamaño del stepper y delegue el scroll a `mat-horizontal-content-container`.
+  .mat-horizontal-stepper-wrapper {
+    flex:       1 !important;
+    min-height: 0 !important;
+    overflow:   hidden !important;
+  }
+
+  // Header strip
+  .mat-stepper-horizontal-line {
+    border-top-color: var(--app-border) !important;
+  }
+
+  // Barra superior del header
+  .mat-horizontal-stepper-header-container {
+    background: var(--app-surface-3) !important;
+    border-bottom: 1px solid var(--app-border) !important;
+    padding: 0 16px !important;
+  }
+
+  // Cada step header
+  .mat-step-header {
+    background: transparent !important;
+    border-radius: 10px !important;
+    padding: 0 12px !important;
+
+    &:hover { background: color-mix(in srgb, var(--theme-primary) 6%, var(--app-surface-3)) !important; }
+
+    // Icono del paso (número o check)
+    .mat-step-icon {
+      background: var(--app-surface-2) !important;
+      color: var(--app-text-2) !important;
+      border: 1px solid var(--app-border) !important;
+    }
+    .mat-step-icon-selected {
+      background: var(--theme-primary) !important;
+      color: #fff !important;
+      border-color: var(--theme-primary) !important;
+    }
+    .mat-step-icon-state-done,
+    .mat-step-icon-state-edit {
+      background: var(--theme-primary) !important;
+      color: #fff !important;
+      border-color: var(--theme-primary) !important;
+    }
+
+    // Label del paso
+    .mat-step-label {
+      color: var(--app-text-2) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+    }
+    .mat-step-label-active  { color: var(--app-text) !important; }
+    .mat-step-label-selected { color: var(--theme-primary) !important; font-weight: 700 !important; }
+
+    // "Opcional"
+    .mat-step-optional { color: var(--app-text-3) !important; font-size: 11px !important; }
+  }
+
+  // Contenido del paso: ocupa el espacio restante y habilita scroll vertical
+  // para que en pantallas pequeñas el formulario sea desplazable sin cortes.
+  .mat-horizontal-content-container {
+    padding:    0 !important;
+    flex:       1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
+
+// ─── MAT-MENU CON EFECTO GLASS ───────────────────────────────
+.app-menu.mat-mdc-menu-panel {
+  // Tokens internos de Material — garantizan el color correcto en el overlay
+  --mat-menu-container-color:           color-mix(in srgb, var(--app-surface-2) 88%, transparent);
+  --mat-menu-item-label-text-color:     var(--app-text);
+  --mat-menu-item-icon-color:           var(--app-text-2);
+  --mat-menu-item-hover-state-layer-color: color-mix(in srgb, var(--theme-primary) 8%, transparent);
+  --mat-menu-container-shape:           16px;
+
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  border: 1px solid var(--app-border) !important;
+  box-shadow: var(--app-card-shadow) !important;
+  min-width: 180px !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+
+  .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  .mat-mdc-menu-item {
+    border-radius: 10px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    margin: 2px 0 !important;
+
+    .mat-icon { margin-right: 10px !important; }
+
+    &:hover .mat-icon { color: var(--theme-primary) !important; }
+  }
+}
+
+// ─── MAT-AUTOCOMPLETE CON TEMA ───────────────────────────────
+.mat-mdc-autocomplete-panel {
+  --mat-autocomplete-background-color: var(--app-surface-2) !important;
+  background: var(--app-surface-2) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--app-card-shadow) !important;
+  padding: 4px !important;
+
+  .mat-mdc-option {
+    border-radius: 8px !important;
+    color: var(--app-text) !important;
+
+    &:hover,
+    &.mat-mdc-option-active {
+      background: color-mix(in srgb, var(--theme-primary) 10%, transparent) !important;
+    }
+
+    .mdc-list-item__primary-text {
+      color: var(--app-text) !important;
+    }
+  }
+}
+
+// ─── BOTTOM SHEET CON TEMA ────────────────────────────────────
+.bottom-sheet-theme {
+  .mat-bottom-sheet-container {
+    background: var(--app-surface-2) !important;
+    border-top: 1px solid var(--app-border) !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 20px 20px 32px !important;
+    color: var(--app-text) !important;
+    box-shadow: var(--app-card-shadow) !important;
+  }
+}
+
+// ─── ICON SIZES ───────────────────────────────────────────────
+// Fix definitivo para iconos circulares de Material (check_circle, cancel,
+// event_busy, schedule, healing) que se recortan vertical/horizontalmente.
+//
+// Causa real verificada en el DOM (preview DevTools, viewport desktop 1400×900,
+// zoom 100%): la fuente Material Icons aplica TrueType hinting AGRESIVO a tamaños
+// pequeños (13–20 px). En íconos circulares cuyo aro está al borde del em-box,
+// el hinting "snap"-ea los pixels del trazo superior/inferior justo en el límite
+// del bounding box, eliminándolos visualmente.
+//
+//   - A 100% zoom: 18 CSS-px = 18 device-px exactos → hinting snap → aro recortado.
+//   - A 90% zoom:  18 CSS-px = 16.2 device-px       → sub-pixel rendering → ok.
+//
+// Probado A/B en el DOM real con valores de breathing 2 / 4 / 6 px:
+//   - `font-size + 2px` (1 px lado): INSUFICIENTE — aro visiblemente ovalado.
+//   - `font-size + 4px` (2 px lado): SUFICIENTE   — círculo perfecto.
+//   - `font-size + 6px` (3 px lado): redundante.
+//
+// Estrategia (combinada y bulletproof):
+//   A) `display: inline-flex` + center: centra el glifo geométricamente,
+//      independiente de métricas tipográficas.
+//   B) `overflow: visible`: permite que el antialias del glifo se renderice
+//      fuera del em-box (cuando el hinting decide pintar fuera).
+//   C) `line-height: 1`: elimina leading heredado.
+//   D) Bounding box = font-size + 4 px (2 px breathing por lado): absorbe el
+//      pixel snap del hinting y garantiza que el aro nunca toque el borde
+//      del box ni al 100% zoom ni a HiDPI.
+@mixin mat-icon-glyph($size) {
+  display: inline-flex   !important;
+  align-items: center    !important;
+  justify-content: center !important;
+  overflow: visible      !important;
+  line-height: 1         !important;
+  font-size: #{$size}px      !important;
+  width:     #{$size + 4}px  !important;
+  height:    #{$size + 4}px  !important;
+}
+
+.icon-xs  { @include mat-icon-glyph(11); }
+.icon-sm  { @include mat-icon-glyph(13); }
+.icon-md  { @include mat-icon-glyph(18); }
+.icon-lg  { @include mat-icon-glyph(20); }
+.icon-xl  { @include mat-icon-glyph(24); }
+.icon-2xl { @include mat-icon-glyph(32); }
+.icon-3xl { @include mat-icon-glyph(40); }
+
+// Íconos con margen para prefix en form fields
+.icon-prefix { @include mat-icon-glyph(18); margin-right: 4px !important; }
+
+@media (min-width: 640px) {
+  .btn-mobile-only {
+    display: none !important;
+  }
+}
+
+// ─── SOLO DESKTOP ─────────────────────────────────────────────
+.desktop-only, .btn-desktop-only {
+  display: none !important;
+}
+
+@media (min-width: 640px) {
+  .desktop-only  {
+    display: block !important;
+  }
+}
+@media (min-width: 640px) {
+  .btn-desktop-only{
+    display: flex !important;
+  }
+}
+
+// 7. THEME UTILS — consumen CSS variables del ThemeService
+
+.bg-app          { background-color: var(--app-bg); }
+.bg-surface      { background-color: var(--app-surface); }
+.bg-surface-2    { background-color: var(--app-surface-2); }
+.bg-surface-3    { background-color: var(--app-surface-3); }
+.bg-surface-4    { background-color: var(--app-surface-4); }
+.bg-theme        { background-color: var(--theme-primary); }
+.bg-theme-light  { background-color: var(--theme-primary-light); }
+.bg-gradient-theme { background: var(--theme-gradient); }
+.bg-theme-faded  { background-color: color-mix(in srgb, var(--theme-primary) 15%, transparent); }
+.bg-theme-second-faded { background-color: color-mix(in srgb, var(--theme-secondary) 15%, transparent); }
+
+.text-app        { color: var(--app-text); }
+.text-app-2      { color: var(--app-text-2); }
+.text-app-3      { color: var(--app-text-3); }
+.text-theme      { color: var(--theme-primary); }
+.text-theme-light { color: var(--theme-primary-light); }
+.text-gradient-theme {
+  background: var(--theme-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.border-app      { border-color: var(--app-border) !important; }
+.border-theme    { border-color: var(--theme-primary) !important; }
+.stroke-theme    { stroke: var(--theme-primary-light); }
+.shadow-app      { box-shadow: var(--app-card-shadow); }
+
+.divide-app > * + * { border-top: 1px solid var(--app-border); }
+
+// 8. FONDO CON PROFUNDIDAD — modo oscuro con glows y blur
+.app-depth-bg {
+  position: relative;
+  background-color: var(--app-bg);
+
+  &::before,
+  &::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+  }
+
+  // Glow primario (tema)
+  &::before {
+    width: 500px;
+    height: 500px;
+    top: -120px;
+    right: -100px;
+    background: var(--theme-gradient);
+    opacity: 0.07;
+  }
+
+  // Glow secundario (tema)
+  &::after {
+    width: 400px;
+    height: 400px;
+    bottom: 100px;
+    left: -100px;
+    background: var(--theme-gradient);
+    opacity: 0.05;
+  }
+}
+
+// 9. CARD ILUMINACIONES — esquinas y bordes con glow del tema
+// Usar según el card necesite efecto visual extra
+
+// Iluminación superior (esquina top-left)
+.card-glow-top {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--theme-primary) 60%, transparent) 40%,
+      color-mix(in srgb, var(--theme-secondary) 60%, transparent) 60%,
+      transparent 100%
+    );
+    z-index: 1;
+  }
+}
+
+// Iluminación de esquina superior izquierda (punto de luz)
+.card-glow-corner {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--theme-gradient);
+    opacity: 0.12;
+    filter: blur(24px);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+.card-glow-corner-right {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--theme-gradient);
+    opacity: 0.12;
+    filter: blur(24px);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+// Iluminación de borde completo (glow exterior)
+.card-glow-border {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--theme-primary) 30%, transparent),
+    0 4px 24px color-mix(in srgb, var(--theme-primary) 12%, transparent),
+    var(--app-card-shadow);
+}
+
+// Hero card especial — glow fuerte
+.card-glow-hero {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: var(--theme-gradient);
+    opacity: 0.1;
+    filter: blur(48px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--theme-primary) 70%, transparent) 50%,
+      transparent
+    );
+    z-index: 1;
+  }
+
+  > * { position: relative; z-index: 2; }
+}
+
+// Iluminación sutil para listas/filas
+.row-glow-hover {
+  transition: background 150ms;
+  &:hover {
+    background: color-mix(in srgb, var(--theme-primary) 5%, var(--app-surface-2));
+  }
+}
+
+.mat-toolbar {
+  background: transparent !important;
+}
+
+.mat-bottom-sheet-container {
+  background: var(--app-surface) !important;
+}
+
+.nav-fixed {
+  background: var(--app-nav-bg) !important;
+  border-color: var(--app-border) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.bg-nav {
+  background: var(--app-nav-bg) !important;
+}
+
+// ─── CAMPOS DESHABILITADOS ───────────────────────────────────
+.mdc-text-field--disabled {
+  opacity: 0.42 !important;
+  pointer-events: none;
+
+  .mdc-text-field__input,
+  input,
+  textarea {
+    color: var(--app-text-3) !important;
+    -webkit-text-fill-color: var(--app-text-3) !important;
+    cursor: not-allowed !important;
+  }
+
+  .mdc-floating-label,
+  .mat-mdc-floating-label {
+    color: var(--app-text-3) !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--app-border) !important;
+  }
+
+  .mat-mdc-form-field-icon-prefix mat-icon,
+  .mat-mdc-form-field-icon-suffix mat-icon {
+    color: var(--app-text-3) !important;
+  }
+}
+
+// ─── CHECK DEL SELECT SIN RECUADRO ───────────────────────────
+.mat-pseudo-checkbox {
+  border: none !important;
+  background: transparent !important;
+}
+
+.mat-pseudo-checkbox-checked::after {
+  color: var(--theme-primary) !important;
+}
+
+// Ripple del option activo
+.mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
+  color: var(--theme-primary) !important;
+}
+
+// Focus ring general
+.mat-mdc-form-field.mat-focused .mat-mdc-select-arrow {
+  color: var(--theme-primary) !important;
+}
+
+// ─── SCROLLBAR ────────────────────────────────────────────────
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--app-surface-2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--theme-primary);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-primary-dark);
+}
+
+
+// 10. CLASES UTILITARIAS PROPIAS
+
+.clubify-card {
+  background: vars.$white;
+  border-radius: vars.$radius-md;
+  border: 1px solid vars.$grey-200;
+  box-shadow: vars.$shadow-sm;
+  padding: 24px;
+  transition: box-shadow 200ms ease;
+  &:hover { box-shadow: vars.$shadow-md; }
+}
+
+.clubify-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: vars.$radius-full;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--primary { background: vars.$lila-100; color: vars.$lila-700; }
+  &--accent   { background: vars.$accent-light; color: vars.$accent-dark; }
+  &--neutral  { background: vars.$grey-100; color: vars.$grey-600; }
+}
+
+// ─── SCROLLBAR OCULTO ────────────────────────────────────────
+.scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+// ─── FORM FIELDS COMPACTOS (sin espacio mat-error) ───────────
+.field-compact {
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+// ─── FORM FIELDS CON COLORES DEL TEMA ────────────────────────
+mat-select, mat-form-field, input, textarea {
+  // Fondo
+  .mat-mdc-text-field-wrapper {
+    background: var(--app-surface-4) !important;
+  }
+
+  // Borde outline
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--app-border) !important;
+  }
+
+  // Borde al hacer focus
+  &:focus-within {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--theme-primary) !important;
+    }
+  }
+
+  // Label flotante
+  .mat-mdc-floating-label,
+  .mdc-floating-label {
+    color: var(--app-text-2) !important;
+  }
+
+  // Label cuando está arriba (focus)
+  &:focus-within .mat-mdc-floating-label,
+  &:focus-within .mdc-floating-label {
+    color: var(--theme-primary) !important;
+  }
+
+  // Texto del valor seleccionado / escrito
+  .mat-mdc-select-value-text,
+  .mat-mdc-input-element,
+  input,
+  textarea {
+    color: var(--app-text) !important;
+  }
+
+  // Placeholder
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--app-text-3) !important;
+  }
+
+  // Flecha del select
+  .mat-mdc-select-arrow {
+    color: var(--app-text-2) !important;
+  }
+
+  // Ícono prefix/suffix
+  .mat-mdc-form-field-icon-prefix mat-icon,
+  .mat-mdc-form-field-icon-suffix mat-icon {
+    color: var(--app-text-2) !important;
+  }
+
+  // Checkbox dentro de un form
+  .mat-mdc-checkbox .mdc-checkbox__background {
+    border-color: var(--app-border) !important;
+  }
+
+  .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background {
+    background-color: var(--theme-primary) !important;
+    border-color: var(--theme-primary) !important;
+  }
+}
+
+.mdc-text-field--filled {
+  border-radius: 14px !important;
+}
+
+.mdc-text-field--outlined {
+  border-radius: 14px !important;
+}
+
+.mdc-notched-outline__leading {
+  border-radius: 14px 0 0 14px !important;
+  min-width: 14px !important;
+}
+
+.mdc-notched-outline__trailing {
+  border-radius: 0 14px 14px 0 !important;
+}
+
+// ─── ACTIVE INDICATOR Y CHECK DEL TEMA ───────────────────────
+
+// Línea de focus en inputs filled
+.mdc-text-field--filled:not(.mdc-text-field--disabled) .mdc-line-ripple::after {
+  border-bottom-color: var(--theme-primary) !important;
+}
+
+// ─── MATERIAL TABS ───────────────────────────────────────────
+
+// Contenedor del header: sin fondo, sin divisor nativo de Material
+.mat-mdc-tab-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--app-border) !important;
+  --mat-tab-header-divider-color: transparent !important;
+  --mat-tab-header-divider-height: 0px !important;
+  --mat-tab-divider-height: 0px !important;
+}
+
+.mat-mdc-tab-label-container {
+  border-bottom-width: 0 !important;
+}
+
+// Área del contenido: sin fondo
+.mat-mdc-tab-body-wrapper {
+  background: transparent !important;
+}
+
+// Variante: tab-group usado SOLO como selector (sin cuerpo de contenido).
+// El contenido se renderiza por separado debajo del selector.
+.header-only-tabs .mat-mdc-tab-body-wrapper {
+  display: none !important;
+}
+
+// Separación entre labels
+.mat-mdc-tab-labels {
+  gap: 4px;
+  padding: 0 8px;
+}
+
+// Tipografía base de todos los labels
+.mat-mdc-tab .mdc-tab__text-label {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Label inactivo
+.mat-mdc-tab:not(.mdc-tab--active) .mdc-tab__text-label {
+  color: var(--app-text-2) !important;
+}
+
+// Ícono inactivo
+.mat-mdc-tab:not(.mdc-tab--active) .mat-icon {
+  color: var(--app-text-2) !important;
+}
+
+// Label activo
+.mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+  color: var(--theme-primary) !important;
+  font-weight: 700 !important;
+}
+
+// Ícono activo
+.mat-mdc-tab.mdc-tab--active .mat-icon {
+  color: var(--theme-primary) !important;
+}
+
+// Barra indicadora activa (underline)
+.mdc-tab-indicator__content--underline {
+  border-color: var(--theme-primary) !important;
+}
+
+// ─── SNACKBAR ─────────────────────────────────────────────────
+
+.snack-panel {
+  &.mat-mdc-snack-bar-container {
+    --mdc-snackbar-container-color: var(--app-surface-2);
+    --mdc-snackbar-supporting-text-color: var(--app-text);
+    border: 1px solid var(--app-border);
+    border-radius: 16px !important;
+    box-shadow: var(--app-card-shadow);
+    padding: 0 !important;
+    min-width: unset !important;
+
+    .mdc-snackbar__surface {
+      background: var(--app-surface-2) !important;
+      border-radius: 16px !important;
+      padding: 14px 16px !important;
+      min-width: unset !important;
+    }
+
+    .mdc-snackbar__label {
+      padding: 0 !important;
+    }
+  }
+
+  // Icono según tipo
+  .snack-icon { font-size: 22px !important; width: 22px !important; height: 22px !important; }
+
+  &.snack-success {
+    border-color: #22c55e !important;
+    .snack-icon { color: #22c55e; }
+  }
+  &.snack-error {
+    border-color: #ef4444 !important;
+    .snack-icon { color: #ef4444; }
+  }
+  &.snack-warning {
+    border-color: #f59e0b !important;
+    .snack-icon { color: #f59e0b; }
+  }
+  &.snack-info {
+    border-color: var(--theme-primary) !important;
+    .snack-icon { color: var(--theme-primary); }
+  }
+
+  .snack-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--app-text-3);
+    padding: 0;
+    &:hover { color: var(--app-text); background: var(--app-surface-3); }
+  }
+}
+
+.sidebar-enter {
+  animation: slideInLeft 200ms ease forwards;
+}
+
+.sidebar-exit {
+  animation: slideOutLeft 200ms ease forwards;
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOutLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(-100%); }
+}
+
+/* ── Sidebar: indicador de item activo ──────────────────────────────────
+   Barra vertical de 5px a la izquierda + degradado horizontal del color
+   del tema que se desvanece hacia la mitad del cajón. */
+.nav-item-active {
+  /* Barra vertical de 5px, alto completo */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--theme-primary);
+    border-radius: 0 2px 2px 0;
+    z-index: 1;
+  }
+
+  /* Degradado horizontal: arranca con color y se desvanece a la mitad */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--theme-primary) 22%, transparent) 0%,
+      transparent 50%
+    );
+    z-index: 0;
+  }
+}
+
+/* ── Registro asistencia (móvil): celda con mensualidad pendiente ───────────
+   Línea ámbar de 5px a la izquierda + degradado horizontal que se desvanece
+   hacia la mitad de la celda. Mismo patrón que el active del sidebar. */
+.mensualidad-pendiente-cell {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: #fbbf24; /* amber-400 */
+    border-radius: 0 2px 2px 0;
+    z-index: 1;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, #fbbf24 22%, transparent) 0%,
+      transparent 50%
+    );
+    z-index: 0;
+  }
+
+  /* El contenido (nombre/apellido) por encima del degradado */
+  & > * {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* ── Separador de filas de tabla (sutil, no rústico) ────────────────────────
+   Línea fina y tenue entre filas; sin separador antes de la primera. */
+.row-sep > td {
+  border-top: 1px solid color-mix(in srgb, var(--app-border) 45%, transparent);
+}
+.row-sep:first-child > td {
+  border-top: 0;
+}
+
+/* ── Footer nav: ítem activo en círculo flotante ────────────────────────── */
+.footer-nav {
+  overflow: visible; /* permite que el círculo sobresalga por arriba */
+}
+
+.footer-item {
+  text-decoration: none;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Burbuja elevada del ítem activo */
+.footer-bubble {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--theme-primary);
+  /* Anillo del color de la barra → simula el recorte cóncavo */
+  box-shadow:
+    0 0 0 6px var(--app-nav-bg),
+    0 8px 18px -4px color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+  z-index: 2;
+}

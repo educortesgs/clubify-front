@@ -1,0 +1,775 @@
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════ -->
+<header class="v2-nav" [class.v2-nav--scrolled]="scrolled">
+  <div class="v2-container v2-nav__inner">
+
+    <!-- Logo -->
+    <a class="v2-nav__logo" (click)="scrollTo('v2-hero')">
+      <img src="/img/clubify-logo-blackbg.svg" alt="Clubify" class="v2-nav__logo-img">
+    </a>
+
+    <!-- Links desktop -->
+    <nav class="v2-nav__links" [class.v2-nav__links--open]="menuOpen">
+      <button (click)="scrollTo('v2-features')">Funcionalidades</button>
+      <button (click)="scrollTo('v2-pricing')">Precios</button>
+      <button (click)="scrollTo('v2-faq')">Preguntas</button>
+    </nav>
+
+    <!-- Acciones desktop -->
+    <div class="v2-nav__actions">
+      <a routerLink="/login" class="v2-btn v2-btn--ghost v2-btn--sm">Iniciar sesión</a>
+      <a href="#" class="v2-btn v2-btn--primary v2-btn--sm">Registra tu club</a>
+    </div>
+
+    <!-- Hamburguesa -->
+    <button class="v2-hamburger" [class.v2-hamburger--open]="menuOpen"
+            (click)="toggleMenu()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Overlay mobile -->
+<div class="v2-nav-overlay" [class.v2-nav-overlay--open]="menuOpen"
+     (click)="closeMenu()" onkeypress=""></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO — scroll cinematográfico
+════════════════════════════════════════════════════════════ -->
+<section id="v2-hero" class="v2-hero-wrapper" #heroWrapper>
+  <div class="v2-hero-sticky">
+
+    <!-- Fondo bokeh -->
+    <div class="v2-hero-bg" aria-hidden="true">
+      <div class="v2-hero-bg__light v2-hero-bg__light--left"></div>
+      <div class="v2-hero-bg__light v2-hero-bg__light--right"></div>
+      <div class="v2-hero-bg__light v2-hero-bg__light--bottom"></div>
+    </div>
+
+    <!-- Grid sutil -->
+    <div class="v2-hero-grid" aria-hidden="true"></div>
+
+    <!-- Tagline inicial -->
+    <div class="v2-hero-text" #heroText>
+      <div class="v2-hero-line v2-hero-line--1" #heroLine1>
+        <h1 class="v2-hero-line__main">Adiós Excel, adiós cuadernos.</h1>
+      </div>
+      <div class="v2-hero-line v2-hero-line--2" #heroLine2>
+        <h1 class="v2-hero-line__sub">
+          Hola, Clubify <span class="v2-hero-emoji" #heroEmoji>👋</span>
+        </h1>
+      </div>
+      <div class="v2-hero-scroll-hint" aria-hidden="true">
+        <span>scroll</span>
+        <div class="v2-hero-scroll-hint__line"></div>
+      </div>
+    </div>
+
+    <!-- Card que sube al hacer scroll -->
+    <div class="v2-hero-card" #heroCard
+         (mousemove)="onCardMouseMove($event)"
+         (mouseleave)="onCardMouseLeave()">
+
+      <!-- Fondos de deportes — rotan cada 5s -->
+      <div class="v2-bg-slides" aria-hidden="true">
+        <div class="v2-bg-slide" [class.v2-bg-slide--active]="activeBg === 0"></div>
+        <div class="v2-bg-slide" [class.v2-bg-slide--active]="activeBg === 1"></div>
+        <div class="v2-bg-slide" [class.v2-bg-slide--active]="activeBg === 2"></div>
+        <div class="v2-bg-slide" [class.v2-bg-slide--active]="activeBg === 3"></div>
+      </div>
+      <div class="v2-bg-overlay" aria-hidden="true"></div>
+
+      <!-- Sheen reactivo al mouse -->
+      <div class="v2-hero-card__sheen" aria-hidden="true"></div>
+
+      <!-- Contenido: celular izquierda | texto derecha -->
+      <div class="v2-hero-content" #cardContent>
+
+        <!-- Texto (order: 2) -->
+        <div class="v2-hero-col v2-hero-col--left" #leftCol>
+          <h2 class="v2-hero-content__title">
+            <span class="v2-title-l1">Todo tu club,</span>
+            <span class="v2-title-l2 v2-gradient-text">en una sola app.</span>
+          </h2>
+          <div class="v2-title-rule"></div>
+          <p class="v2-hero-content__desc">
+            Gestiona deportistas, finanzas, comunicaciones y entrenamientos
+            sin malabares entre WhatsApp, Excel y libreta.
+          </p>
+        </div>
+
+        <!-- Mockup iPhone (order: 1) -->
+        <div class="v2-hero-col v2-hero-col--center">
+          <div class="v2-phone-wrap" #phoneMockup>
+            <div class="v2-phone-tilt" #phoneInner>
+
+              <div class="v2-phone">
+                <div class="v2-phone__screen">
+
+                  <div class="v2-app-top">
+                    <div class="v2-sb">
+                      <span class="v2-sb__time">9:41</span>
+                      <div class="v2-sb__island"></div>
+                      <div class="v2-sb__icons">
+                        <svg width="15" height="10" viewBox="0 0 15 10" fill="white">
+                          <rect x="0"   y="6" width="2.5" height="4"  rx="0.4" opacity="0.35"/>
+                          <rect x="4"   y="4" width="2.5" height="6"  rx="0.4" opacity="0.6"/>
+                          <rect x="8"   y="2" width="2.5" height="8"  rx="0.4" opacity="0.85"/>
+                          <rect x="12"  y="0" width="2.5" height="10" rx="0.4"/>
+                        </svg>
+                        <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+                          <path d="M6.5 7.5a1.3 1.3 0 1 1 0 .1" fill="white"/>
+                          <path d="M3.8 5.6a3.8 3.8 0 0 1 5.4 0"   stroke="white" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                          <path d="M1.4 3.3a6.7 6.7 0 0 1 10.2 0"  stroke="white" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                        </svg>
+                        <svg width="22" height="10" viewBox="0 0 22 10" fill="none">
+                          <rect x="0.5" y="0.5" width="18" height="9" rx="2.5" stroke="white" stroke-opacity="0.45"/>
+                          <rect x="2"   y="2"   width="13" height="6" rx="1.5" fill="white"/>
+                          <path d="M19.5 3.5v3a1.5 1.5 0 0 0 0-3z" fill="white" fill-opacity="0.4"/>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="v2-app-header">
+                      <div class="v2-app-header__text">
+                        <span class="v2-app-header__club">Club Deportivo</span>
+                        <span class="v2-app-header__title">Mis Deportistas</span>
+                      </div>
+                      <div class="v2-app-header__search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" width="13" height="13">
+                          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="v2-app-statsbar">
+                    <span>58 deportistas</span>
+                    <span class="v2-app-statsbar__trend">↑ 3 este mes</span>
+                  </div>
+
+                  <div class="v2-app-list">
+                    <div class="v2-app-card">
+                      <div class="v2-app-avatar v2-app-avatar--teal">AG</div>
+                      <div class="v2-app-card__info">
+                        <span class="v2-app-card__name">Anahí García</span>
+                        <span class="v2-app-card__level">Intermedio</span>
+                      </div>
+                      <div class="v2-app-dot v2-app-dot--on"></div>
+                    </div>
+                    <div class="v2-app-card">
+                      <div class="v2-app-avatar v2-app-avatar--blue">SR</div>
+                      <div class="v2-app-card__info">
+                        <span class="v2-app-card__name">Santiago Ruiz</span>
+                        <span class="v2-app-card__level">Avanzado</span>
+                      </div>
+                      <div class="v2-app-dot v2-app-dot--on"></div>
+                    </div>
+                    <div class="v2-app-card">
+                      <div class="v2-app-avatar v2-app-avatar--violet">VT</div>
+                      <div class="v2-app-card__info">
+                        <span class="v2-app-card__name">Valentina Torres</span>
+                        <span class="v2-app-card__level">Básico</span>
+                      </div>
+                      <div class="v2-app-dot v2-app-dot--off"></div>
+                    </div>
+                    <div class="v2-app-card">
+                      <div class="v2-app-avatar v2-app-avatar--teal">MV</div>
+                      <div class="v2-app-card__info">
+                        <span class="v2-app-card__name">Mateo Vargas</span>
+                        <span class="v2-app-card__level">Intermedio</span>
+                      </div>
+                      <div class="v2-app-dot v2-app-dot--on"></div>
+                    </div>
+                    <div class="v2-app-card">
+                      <div class="v2-app-avatar v2-app-avatar--blue">CR</div>
+                      <div class="v2-app-card__info">
+                        <span class="v2-app-card__name">Camila Reyes</span>
+                        <span class="v2-app-card__level">Avanzado</span>
+                      </div>
+                      <div class="v2-app-dot v2-app-dot--on"></div>
+                    </div>
+                  </div>
+
+                  <div class="v2-app-nav">
+                    <div class="v2-app-nav__item v2-app-nav__item--active">
+                      <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                      </svg>
+                      <span>Inicio</span>
+                    </div>
+                    <div class="v2-app-nav__item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                      <span>Deportistas</span>
+                    </div>
+                    <div class="v2-app-nav__item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                        <path d="M2 10h20"/>
+                      </svg>
+                      <span>Finanzas</span>
+                    </div>
+                    <div class="v2-app-nav__item">
+                      <svg viewBox="0 0 20 6" fill="currentColor" width="17" height="5">
+                        <circle cx="2"  cy="3" r="2"/>
+                        <circle cx="10" cy="3" r="2"/>
+                        <circle cx="18" cy="3" r="2"/>
+                      </svg>
+                      <span>Más</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Badges -->
+              <div class="v2-badge v2-badge--medal" [class.v2-badge--visible]="showBadges">
+                <span class="v2-badge__emoji">🏅</span>
+                <div class="v2-badge__body">
+                  <p class="v2-badge__title">Nueva medalla</p>
+                  <p class="v2-badge__sub">Anahí subió a Intermedio</p>
+                </div>
+              </div>
+
+              <div class="v2-badge v2-badge--users" [class.v2-badge--visible]="showBadges">
+                <div class="v2-badge__icon-wrap v2-badge__icon-wrap--violet">
+                  <svg viewBox="0 0 24 24" fill="white" width="13" height="13">
+                    <path d="M13 10H20L11 23V14H4L13 1V10Z"/>
+                  </svg>
+                </div>
+                <div class="v2-badge__body">
+                  <p class="v2-badge__title">58 acciones</p>
+                  <p class="v2-badge__sub">hoy</p>
+                </div>
+              </div>
+
+              <div class="v2-badge v2-badge--payment" [class.v2-badge--visible]="showBadges">
+                <div class="v2-badge__icon-wrap v2-badge__icon-wrap--dark">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="13" height="13">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+                  </svg>
+                </div>
+                <div class="v2-badge__body">
+                  <p class="v2-badge__title">Mensualidad</p>
+                  <div class="v2-badge__amount">
+                    <span>$60.000</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" width="11" height="11">
+                      <polyline points="18 15 12 9 6 15"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CTA final -->
+      <div class="v2-hero-cta" #heroCta>
+        <span class="v2-badge-label">Empieza hoy</span>
+        <h2 class="v2-hero-cta__title">
+          Empieza gratis.<br>
+          <span class="v2-gradient-text">Crece con tu club.</span>
+        </h2>
+        <p class="v2-hero-cta__sub">
+          Sin tarjeta de crédito. Configura tu club en 3 minutos.
+        </p>
+        <div class="v2-hero-cta__actions">
+          <a href="#" class="v2-btn v2-btn--primary v2-btn--lg">
+            Registra tu club gratis
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a routerLink="/login" class="v2-btn v2-btn--ghost v2-btn--lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 width="18" height="18">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Soy entrenador independiente
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FEATURES
+════════════════════════════════════════════════════════════ -->
+<section id="v2-features" class="v2-section v2-features">
+  <div class="v2-container">
+
+    <div class="v2-feature v2-reveal">
+      <div class="v2-feature__text">
+        <div class="v2-feature__eyebrow">
+          <div class="v2-feature__icon v2-feature__icon--violet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <span>Inscripciones</span>
+        </div>
+        <h3 class="v2-feature__title">
+          Cada deportista tiene<br>su historia.<br>
+          Acá no se pierde.
+        </h3>
+        <p class="v2-feature__desc">
+          Fichas completas con datos médicos, acudientes, niveles, sedes y
+          estado. Todo lo que antes vivía en cuadernos y grupos de WhatsApp,
+          ahora en un solo lugar.
+        </p>
+        <ul class="v2-feature__bullets">
+          <li><div class="v2-bullet v2-bullet--violet"></div>Inscripción digital con ficha médica incluida</li>
+          <li><div class="v2-bullet v2-bullet--violet"></div>Historial completo: pagos, asistencia y nivel</li>
+          <li><div class="v2-bullet v2-bullet--violet"></div>Filtros por sede, nivel, grupo y estado</li>
+        </ul>
+      </div>
+      <div class="v2-feature__mockup">
+        <div class="v2-mockup">
+          <div class="v2-mockup__bar"></div>
+          <div class="v2-mockup__body">
+            <p class="v2-mockup__label">Deportistas activos · 58</p>
+            <div class="v2-mockup__row v2-mockup__row--hl">
+              <div class="v2-mockup__av v2-mockup__av--teal">AG</div>
+              <div><p class="v2-mockup__name">Anahí García</p><p class="v2-mockup__sub">Intermedio · Sede Norte</p></div>
+              <div class="v2-mockup__dot v2-mockup__dot--on"></div>
+            </div>
+            <div class="v2-mockup__row">
+              <div class="v2-mockup__av v2-mockup__av--blue">SR</div>
+              <div><p class="v2-mockup__name">Santiago Ruiz</p><p class="v2-mockup__sub">Avanzado · Sede Norte</p></div>
+              <div class="v2-mockup__dot v2-mockup__dot--on"></div>
+            </div>
+            <div class="v2-mockup__row v2-mockup__row--hl">
+              <div class="v2-mockup__av v2-mockup__av--violet">VT</div>
+              <div><p class="v2-mockup__name">Valentina Torres</p><p class="v2-mockup__sub">Básico · Sede Sur</p></div>
+              <div class="v2-mockup__dot v2-mockup__dot--off"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="v2-feature v2-feature--reverse v2-reveal">
+      <div class="v2-feature__text">
+        <div class="v2-feature__eyebrow">
+          <div class="v2-feature__icon v2-feature__icon--blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <rect width="20" height="14" x="2" y="5" rx="2"/>
+              <path d="M2 10h20"/>
+            </svg>
+          </div>
+          <span>Finanzas</span>
+        </div>
+        <h3 class="v2-feature__title">
+          Cobra a tiempo,<br>sin perseguir<br>a nadie.
+        </h3>
+        <p class="v2-feature__desc">
+          Registra pagos, controla la mora y ve exactamente cuánto
+          entró cada mes por sede. Tu contador te lo va a agradecer.
+        </p>
+        <ul class="v2-feature__bullets">
+          <li><div class="v2-bullet v2-bullet--blue"></div>Estado de pago en tiempo real por deportista</li>
+          <li><div class="v2-bullet v2-bullet--blue"></div>Control de mora: quién debe y cuánto</li>
+          <li><div class="v2-bullet v2-bullet--blue"></div>Resumen financiero mensual por sede</li>
+        </ul>
+      </div>
+      <div class="v2-feature__mockup">
+        <div class="v2-mockup">
+          <div class="v2-mockup__bar"></div>
+          <div class="v2-mockup__body">
+            <div class="v2-mockup__card-blue">
+              <p class="v2-mockup__label">Recaudado en mayo · Sede Norte</p>
+              <p class="v2-mockup__amount">$3.480.000</p>
+              <div class="v2-mockup__pills">
+                <span class="v2-mockup__pill--ok">✓ 58 pagados</span>
+                <span class="v2-mockup__pill--warn">⚠ 4 en mora</span>
+              </div>
+            </div>
+            <div class="v2-mockup__pay-row">
+              <span>Anahí G.</span><span>$60.000</span>
+              <span class="v2-mockup__status v2-mockup__status--ok">Pagado</span>
+            </div>
+            <div class="v2-mockup__pay-row">
+              <span>Santiago R.</span><span>$60.000</span>
+              <span class="v2-mockup__status v2-mockup__status--pending">En mora</span>
+            </div>
+            <div class="v2-mockup__pay-row">
+              <span>Camila R.</span><span>$30.000</span>
+              <span class="v2-mockup__status v2-mockup__status--partial">Parcial</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="v2-feature v2-reveal">
+      <div class="v2-feature__text">
+        <div class="v2-feature__eyebrow">
+          <div class="v2-feature__icon v2-feature__icon--green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <span>Asistencia</span>
+        </div>
+        <h3 class="v2-feature__title">
+          Sabe exactamente<br>quién llegó.<br>
+          Y quién no.
+        </h3>
+        <p class="v2-feature__desc">
+          Pasa lista en segundos por grupo. Detecta quién falta más de
+          lo normal antes de que sea tarde y actúa con datos, no con suposiciones.
+        </p>
+        <ul class="v2-feature__bullets">
+          <li><div class="v2-bullet v2-bullet--green"></div>Lista por grupo en segundos: presente, tarde, excusa o ausente</li>
+          <li><div class="v2-bullet v2-bullet--green"></div>Historial individual con porcentaje de asistencia</li>
+          <li><div class="v2-bullet v2-bullet--green"></div>Alertas automáticas por baja asistencia</li>
+        </ul>
+      </div>
+      <div class="v2-feature__mockup">
+        <div class="v2-mockup">
+          <div class="v2-mockup__bar"></div>
+          <div class="v2-mockup__body">
+            <div class="v2-mockup__attend-header">
+              <p class="v2-mockup__name">Grupo Avanzado · Norte</p>
+              <p class="v2-mockup__sub">Miércoles 12 de junio</p>
+            </div>
+            <div class="v2-mockup__attend-row">
+              <div class="v2-mockup__av v2-mockup__av--teal">AG</div>
+              <p class="v2-mockup__name">Anahí García</p>
+              <span class="v2-mockup__tag v2-mockup__tag--presente">Presente</span>
+            </div>
+            <div class="v2-mockup__attend-row">
+              <div class="v2-mockup__av v2-mockup__av--blue">SR</div>
+              <p class="v2-mockup__name">Santiago Ruiz</p>
+              <span class="v2-mockup__tag v2-mockup__tag--tarde">Tarde</span>
+            </div>
+            <div class="v2-mockup__attend-row">
+              <div class="v2-mockup__av v2-mockup__av--violet">VT</div>
+              <p class="v2-mockup__name">Valentina Torres</p>
+              <span class="v2-mockup__tag v2-mockup__tag--ausente">Ausente</span>
+            </div>
+            <div class="v2-mockup__attend-stats">
+              <div><span class="v2-mockup__stat-num v2-mockup__stat-num--green">18</span><span class="v2-mockup__stat-lbl">Presentes</span></div>
+              <div><span class="v2-mockup__stat-num v2-mockup__stat-num--amber">2</span><span class="v2-mockup__stat-lbl">Tarde</span></div>
+              <div><span class="v2-mockup__stat-num v2-mockup__stat-num--red">4</span><span class="v2-mockup__stat-lbl">Ausentes</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="v2-feature v2-feature--reverse v2-reveal">
+      <div class="v2-feature__text">
+        <div class="v2-feature__eyebrow">
+          <div class="v2-feature__icon v2-feature__icon--amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+              <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>
+            </svg>
+          </div>
+          <span>Competencias</span>
+        </div>
+        <h3 class="v2-feature__title">
+          Del entrenamiento<br>al podio,<br>
+          sin perder el hilo.
+        </h3>
+        <p class="v2-feature__desc">
+          Crea competencias, inscribe deportistas por categoría de edad y
+          registra resultados. Tu club compite con la misma seriedad que sus deportistas.
+        </p>
+        <ul class="v2-feature__bullets">
+          <li><div class="v2-bullet v2-bullet--amber"></div>Categorías automáticas por edad y fecha de corte</li>
+          <li><div class="v2-bullet v2-bullet--amber"></div>Registro de resultados: 1°, 2° y 3° por prueba</li>
+          <li><div class="v2-bullet v2-bullet--amber"></div>Historial de competencias por deportista</li>
+        </ul>
+      </div>
+      <div class="v2-feature__mockup">
+        <div class="v2-mockup">
+          <div class="v2-mockup__bar"></div>
+          <div class="v2-mockup__body">
+            <p class="v2-mockup__label">🏆 Campeonato Regional Cali · 2025</p>
+            <p class="v2-mockup__sub" style="margin-bottom:10px">Categoría Infantil · 100m Velocidad</p>
+            <div class="v2-mockup__podium">
+              <div class="v2-mockup__podium-item">
+                <div class="v2-mockup__podium-pos v2-mockup__podium-pos--1">1°</div>
+                <div class="v2-mockup__av v2-mockup__av--teal v2-mockup__av--sm">AG</div>
+                <p class="v2-mockup__podium-name">Anahí G.</p>
+              </div>
+              <div class="v2-mockup__podium-item">
+                <div class="v2-mockup__podium-pos v2-mockup__podium-pos--2">2°</div>
+                <div class="v2-mockup__av v2-mockup__av--blue v2-mockup__av--sm">CR</div>
+                <p class="v2-mockup__podium-name">Camila R.</p>
+              </div>
+              <div class="v2-mockup__podium-item">
+                <div class="v2-mockup__podium-pos v2-mockup__podium-pos--3">3°</div>
+                <div class="v2-mockup__av v2-mockup__av--violet v2-mockup__av--sm">MV</div>
+                <p class="v2-mockup__podium-name">Mateo V.</p>
+              </div>
+            </div>
+            <div class="v2-mockup__comp-footer">
+              <span>12 categorías</span><span>·</span>
+              <span>24 inscritos</span><span>·</span>
+              <span class="v2-mockup__online">Finalizado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════════════════════ -->
+<section id="v2-pricing" class="v2-section v2-pricing">
+  <div class="v2-container">
+
+    <div class="v2-section-header v2-reveal">
+      <span class="v2-badge-label">Precios</span>
+      <h2 class="v2-section-title">Transparente y sin sorpresas.</h2>
+    </div>
+
+    <div class="v2-billing-toggle v2-reveal">
+      <button [class.v2-billing-toggle__btn--active]="!annualBilling"
+              class="v2-billing-toggle__btn" (click)="annualBilling = false">
+        Mensual
+      </button>
+      <button [class.v2-billing-toggle__btn--active]="annualBilling"
+              class="v2-billing-toggle__btn" (click)="annualBilling = true">
+        Anual
+        <span class="v2-billing-toggle__discount">−20%</span>
+      </button>
+    </div>
+
+    <div class="v2-plans">
+      @for (plan of plans; track plan.id; let i = $index) {
+        <div class="v2-plan" [class.v2-plan--featured]="plan.featured" [class.v2-reveal]="true">
+
+          @if (plan.featured) {
+            <div class="v2-plan__badge">⚡ Más popular</div>
+          }
+
+          <p class="v2-plan__name">{{ plan.name }}</p>
+          <div class="v2-plan__price">
+            <span class="v2-plan__amount">{{ getPrice(plan) }}</span>
+            <span class="v2-plan__period">{{ annualBilling ? '/ año' : '/ mes' }}</span>
+          </div>
+          @if (annualBilling) {
+            <div class="v2-plan__savings">
+              <span class="v2-plan__savings-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                     width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>
+                Ahorra 20%
+              </span>
+              <span class="v2-plan__savings-note">Equivale a 2 meses gratis</span>
+            </div>
+          }
+          <p class="v2-plan__tagline">{{ plan.tagline }}</p>
+
+          <a href="#" class="v2-btn v2-plan__cta"
+             [class.v2-btn--primary]="plan.variant === 'primary'"
+             [class.v2-btn--outline]="plan.variant === 'outline'">
+            {{ plan.cta }}
+          </a>
+
+          <hr class="v2-plan__divider">
+
+          <ul class="v2-plan__features">
+            @for (feat of plan.features; track feat.text) {
+              <li class="v2-plan__feature" [class.v2-plan__feature--no]="!feat.ok">
+                <div class="v2-plan__check" [class.v2-plan__check--ok]="feat.ok">
+                  @if (feat.ok) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                         width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                         width="11" height="11"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  }
+                </div>
+                {{ feat.text }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <p class="v2-pricing-note v2-reveal">
+      Todos los planes incluyen prueba gratis de 14 días. Sin tarjeta de crédito.
+      Cancela cuando quieras.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FAQ
+════════════════════════════════════════════════════════════ -->
+<section id="v2-faq" class="v2-section v2-faq">
+  <div class="v2-container v2-container--narrow">
+
+    <div class="v2-section-header v2-reveal">
+      <span class="v2-badge-label">Preguntas frecuentes</span>
+      <h2 class="v2-section-title">
+        Todo lo que necesitas saber<br>
+        <span class="v2-gradient-text">antes de arrancar.</span>
+      </h2>
+    </div>
+
+    <div class="v2-accordion v2-reveal">
+      @for (faq of faqs; track faq.q; let i = $index) {
+        <div class="v2-faq-item" [class.v2-faq-item--open]="openFaqIdx === i"
+             (click)="toggleFaq(i)" onkeypress="">
+          <div class="v2-faq-item__question">
+            <span>{{ faq.q }}</span>
+            <div class="v2-faq-item__chevron">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                   width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+          <div class="v2-faq-item__answer">
+            <p>{{ faq.a }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="v2-faq-bottom v2-reveal">
+      <p>¿Tienes otra pregunta?</p>
+      <a href="#" class="v2-btn v2-btn--ghost">Escríbenos por WhatsApp</a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CTA FINAL
+════════════════════════════════════════════════════════════ -->
+<section class="v2-cta-final">
+  <div class="v2-cta-final__bg" aria-hidden="true">
+    <div class="v2-cta-final__glow v2-cta-final__glow--center"></div>
+    <div class="v2-cta-final__glow v2-cta-final__glow--left"></div>
+    <div class="v2-cta-final__glow v2-cta-final__glow--right"></div>
+    <div class="v2-cta-final__grid"></div>
+  </div>
+  <div class="v2-container v2-cta-final__content">
+    <span class="v2-badge-label v2-reveal">Empieza hoy, gratis</span>
+    <h2 class="v2-cta-final__title v2-reveal">
+      El próximo campeón<br>
+      <span class="v2-gradient-text">ya está en tu cancha.</span>
+    </h2>
+    <p class="v2-cta-final__sub v2-reveal">
+      Tú solo dale las herramientas para que llegue lejos.<br>
+      Nosotros nos encargamos del resto.
+    </p>
+    <div class="v2-cta-final__actions v2-reveal">
+      <a href="#" class="v2-btn v2-btn--primary v2-btn--lg">
+        Registra tu club gratis
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="v2-trust-pills v2-reveal">
+      <span>✅ 14 días gratis</span>
+      <span>🔒 Sin tarjeta de crédito</span>
+      <span>🇨🇴 Soporte en español</span>
+      <span>↩️ Cancela cuando quieras</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer class="v2-footer">
+  <div class="v2-container">
+    <div class="v2-footer__grid">
+
+      <div class="v2-footer__brand">
+        <div class="v2-footer__logo-wrap">
+          <img src="/img/clubify-logo-blackbg.svg" alt="Clubify" class="v2-footer__logo">
+          <span class="v2-footer__brand-name">Clubify</span>
+        </div>
+        <p>La plataforma para gestión de clubes deportivos en Colombia.</p>
+        <p class="v2-footer__made">Hecho con ❤️ en Cali, Colombia.</p>
+        <div class="v2-footer__social">
+          <a href="#" aria-label="Instagram" class="v2-footer__social-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </a>
+          <a href="#" aria-label="TikTok" class="v2-footer__social-link">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.33 6.33 0 0 0-6.34 6.33 6.33 6.33 0 0 0 6.33 6.34 6.33 6.33 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.7a4.85 4.85 0 0 1-1-.01z"/>
+            </svg>
+          </a>
+          <a href="#" aria-label="LinkedIn" class="v2-footer__social-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+              <rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="v2-footer__col">
+        <h4>Producto</h4>
+        <ul>
+          <li><button (click)="scrollTo('v2-features')">Funcionalidades</button></li>
+          <li><button (click)="scrollTo('v2-pricing')">Precios</button></li>
+          <li><button (click)="scrollTo('v2-faq')">Preguntas frecuentes</button></li>
+        </ul>
+      </div>
+
+      <div class="v2-footer__col">
+        <h4>Empresa</h4>
+        <ul>
+          <li><a href="#">Nosotros</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </div>
+
+      <div class="v2-footer__col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Términos de uso</a></li>
+          <li><a href="#">Privacidad</a></li>
+          <li><a href="#">Cookies</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="v2-footer__bottom">
+      <p>© {{ currentYear }} Clubify. Todos los derechos reservados.</p>
+      <div class="v2-footer__bottom-links">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+      </div>
+    </div>
+
+  </div>
+</footer>

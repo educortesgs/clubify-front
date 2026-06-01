@@ -1,0 +1,297 @@
+<div class="carnet-shell">
+<div class="carnet-page">
+
+  <!-- ══ LOADING ══════════════════════════════════════════════════ -->
+  @if (loading()) {
+    <div class="state-center">
+      <div class="spinner-ring"></div>
+      <p class="state-txt">Cargando carnet…</p>
+    </div>
+  }
+
+  <!-- ══ ERROR ════════════════════════════════════════════════════ -->
+  @else if (error()) {
+    <div class="state-center">
+      <span class="state-icon">⚠️</span>
+      <p class="state-txt">{{ error() }}</p>
+      <button class="btn-secondary" (click)="volver()">Volver al inicio</button>
+    </div>
+  }
+
+  <!-- ══ CONTENIDO ════════════════════════════════════════════════ -->
+  @else if (dashboard(); as d) {
+
+    <!-- ── 1. BARRA DE PERÍODO ────────────────────────────────── -->
+    <div class="periodo-bar">
+      <button class="periodo-nav" (click)="mesPrevio()" title="Mes anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="periodo-label">{{ d.periodo.label }}</span>
+      <button class="periodo-nav" (click)="mesSiguiente()" [disabled]="esMesFuturo" title="Mes siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="btn-cerrar" (click)="volver()" title="Salir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ── 2. HEADER ────────────────────────────────────────────── -->
+    <header class="perfil-header">
+      <div class="perfil-marca">ODR</div>
+      <div class="perfil-inner">
+        <div class="avatar anim-pop" style="--d:0ms">
+          @if (d.perfil.fotoUrl) {
+            <img [src]="d.perfil.fotoUrl" [alt]="d.perfil.nombres" class="avatar-img">
+          } @else {
+            <span class="avatar-ini">{{ d.perfil.iniciales }}</span>
+          }
+        </div>
+        <div class="perfil-info">
+          <h1 class="perfil-nombre">{{ d.perfil.nombres }} {{ d.perfil.apellidos }}</h1>
+          <div class="perfil-tags">
+            <span class="tag tag-nivel">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              {{ d.perfil.nivel }}
+            </span>
+            <span class="tag tag-sede">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10">
+                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              {{ d.perfil.sede }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── 3. STATS (2×2) ───────────────────────────────────────── -->
+    <div class="stats-grid">
+
+      <div class="stat-card anim-pop" style="--d:60ms"
+           (mouseenter)="bounce($event)" (click)="bounce($event)" onkeypress="">
+        <div class="stat-ico">🔥</div>
+        <div class="stat-num">{{ rachaAnim() }}</div>
+        <div class="stat-lbl">Racha actual<br><span class="stat-sub">días seguidos</span></div>
+      </div>
+
+      <div class="stat-card anim-pop" style="--d:110ms"
+           (mouseenter)="bounce($event)" (click)="bounce($event)" onkeypress="">
+        <div class="stat-ico stat-ico--bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6"  y1="20" x2="6"  y2="14"/>
+          </svg>
+        </div>
+        <div class="stat-num">{{ pctAnim() }}<span class="stat-unit">%</span></div>
+        <div class="stat-lbl">Asistencia<br><span class="stat-sub">{{ d.periodo.label }}</span></div>
+      </div>
+
+      <div class="stat-card anim-pop" style="--d:160ms"
+           (mouseenter)="bounce($event)" (click)="bounce($event)" onkeypress="">
+        <div class="stat-ico">⏰</div>
+        <div class="stat-num">{{ puntualidadAnim() }}<span class="stat-unit">%</span></div>
+        <div class="stat-lbl">Puntualidad<br><span class="stat-sub">{{ d.periodo.label }}</span></div>
+      </div>
+
+      <div class="stat-card anim-pop" style="--d:210ms"
+           (mouseenter)="bounce($event)" (click)="bounce($event)" onkeypress="">
+        <div class="stat-ico">🏅</div>
+        <div class="stat-num">{{ insigniasAnim() }}</div>
+        <div class="stat-lbl">Insignias<br><span class="stat-sub">obtenidas</span></div>
+      </div>
+
+    </div>
+
+    <!-- ── 4. SEMANA — CARRUSEL ──────────────────────────────────── -->
+    <section class="semana-section">
+
+      @if (semanaTotal() === 0) {
+        <!-- Sin registros: título simple + empty state; sin flechas ni leyenda -->
+        <div class="semana-header-simple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Esta semana
+        </div>
+        <div class="semana-empty">
+          <span class="semana-empty-ico">📋</span>
+          <p class="semana-empty-txt">Sin registros este mes</p>
+          <p class="semana-empty-sub">Aún no hay asistencias registradas para {{ d.periodo.label }}.</p>
+        </div>
+
+      } @else {
+
+        <!-- Con registros: nav + carrusel + dots + leyenda -->
+        <div class="semana-nav-row">
+          <button class="sem-arrow" (click)="semanaAnterior()" [disabled]="semanaIdx() === 0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="semana-meta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="semana-label-txt">{{ semanaLabel() }}</span>
+          </div>
+          <button class="sem-arrow" (click)="semanaSiguiente()" [disabled]="semanaIdx() === semanaTotal() - 1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="semana-viewport">
+          <div class="semana-track" [style.transform]="'translateX(-' + semanaIdx() * 100 + '%)'">
+            @for (semana of semanas(); track $index) {
+              <div class="semana-slide">
+                @for (dia of semana; track dia.fecha) {
+                  <div class="dia-item">
+                    <span class="dia-cod">{{ dia.diaCodigo }}</span>
+                    <span class="dia-num">{{ dia.numDia }}</span>
+                    <div [class]="'dia-est ' + estadoClase(dia.estado)">
+                      {{ estadoIcono(dia.estado) }}
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (semanaTotal() > 1) {
+          <div class="sem-dots">
+            @for (s of semanas(); track $index) {
+              <span class="sem-dot" [class.activo]="$index === semanaIdx()" (click)="semanaIdx.set($index)" onkeypress=""></span>
+            }
+          </div>
+        }
+
+        <div class="leyenda">
+          <span class="ley-item"><span class="ley-dot ley-asistio"></span>Asistió</span>
+          <span class="ley-item"><span class="ley-dot ley-tarde"></span>Tarde</span>
+          <span class="ley-item"><span class="ley-dot ley-falto"></span>Faltó</span>
+          <span class="ley-item"><span class="ley-dot ley-excusa"></span>Excusa</span>
+          <span class="ley-item"><span class="ley-dot ley-cancelado"></span>Cancelado</span>
+        </div>
+
+      }<!-- /semana -->
+
+    </section>
+
+    <!-- ── 5. ACORDEÓN ───────────────────────────────────────────── -->
+    <div class="acordeon">
+
+      <!-- Logros -->
+      <div class="acor-item" [class.open]="seccionAbierta() === 'logros'">
+        <button class="acor-hdr" (click)="toggleSeccion('logros')">
+          <span class="acor-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            Logros
+          </span>
+          <svg class="acor-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acor-body">
+          <!-- Carrusel horizontal con scroll nativo + snap -->
+          <div class="logros-carousel">
+            @for (logro of d.logros; track trackNombre($index, logro)) {
+              <div class="logro-card" [class.completado]="logro.completado">
+                @if (logro.completado) { <span class="logro-badge">✓</span> }
+                <div class="logro-ico anim-bounce" [style.--d]="($index * 60) + 'ms'">{{ logro.icono }}</div>
+                <p class="logro-nombre">{{ logro.nombre }}</p>
+                <p class="logro-desc">{{ logro.descripcion }}</p>
+                <div class="logro-barra"><div class="logro-fill" [style.width.%]="(logro.progreso / logro.meta) * 100"></div></div>
+                <span class="logro-val">{{ logro.progreso }}/{{ logro.meta }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensualidad -->
+      <div class="acor-item" [class.open]="seccionAbierta() === 'mensualidad'">
+        <button class="acor-hdr" (click)="toggleSeccion('mensualidad')">
+          <span class="acor-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Mensualidad
+          </span>
+          <svg class="acor-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acor-body">
+          <!-- Estado de pago -->
+          <div [class]="'mens-card ' + mensualidadClase(d.mensualidad.estado)">
+            <span class="mens-estado">{{ mensualidadLabel(d.mensualidad.estado) }}</span>
+            @if (d.mensualidad.estado !== 'sin_info') {
+              <div class="mens-detalle">
+                <span>Pagado: ${{ d.mensualidad.valorPagado | number }}</span>
+                @if (d.mensualidad.fechaPago) { <span>Fecha: {{ d.mensualidad.fechaPago }}</span> }
+              </div>
+            } @else {
+              <p class="mens-info">No hay información de pago para {{ d.periodo.label }}.</p>
+            }
+          </div>
+
+          <!-- Logros de mensualidad -->
+          <div class="logros-grid mens-logros">
+            @for (logro of logrosMensualidad(); track logro.nombre) {
+              <div class="logro-card" [class.completado]="logro.completado">
+                @if (logro.completado) { <span class="logro-badge">✓</span> }
+                <div class="logro-ico anim-bounce" [style.--d]="($index * 60) + 'ms'">{{ logro.icono }}</div>
+                <p class="logro-nombre">{{ logro.nombre }}</p>
+                <p class="logro-desc">{{ logro.descripcion }}</p>
+                <div class="logro-barra"><div class="logro-fill" [style.width.%]="(logro.progreso / logro.meta) * 100"></div></div>
+                <span class="logro-val">{{ logro.progreso }}/{{ logro.meta }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Competencias -->
+      <div class="acor-item" [class.open]="seccionAbierta() === 'competencias'">
+        <button class="acor-hdr" (click)="toggleSeccion('competencias')">
+          <span class="acor-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="18 20 12 14.14 6 20 7.5 12.28 2 7.27l8-1.19L12 2l2 4.08 8 1.19-5.5 5.01z"/></svg>
+            Competencias
+          </span>
+          <svg class="acor-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acor-body">
+          @if (d.competencias.length) {
+            <div class="comp-lista">
+              @for (c of d.competencias; track c.nombre) {
+                <div class="comp-item">
+                  <div class="comp-nombre">{{ c.nombre }}</div>
+                  <div class="comp-meta">
+                    <span class="comp-fecha">{{ c.fecha }}</span>
+                    @if (c.posicion) { <span class="comp-pos">🏆 #{{ c.posicion }}</span> }
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="pronto">
+              <span class="pronto-ico">🚀</span>
+              <p class="pronto-txt">Próximamente</p>
+              <p class="pronto-sub">Las competencias aparecerán aquí cuando estén disponibles.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div><!-- /acordeón -->
+
+    <!-- Footer -->
+    <footer class="carnet-footer">
+      <p>Carnet digital · ODR Academia Deportiva</p>
+    </footer>
+
+  }<!-- /dashboard -->
+
+</div><!-- /carnet-page -->
+</div><!-- /carnet-shell -->

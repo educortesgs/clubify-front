@@ -1,0 +1,60 @@
+<div class="flex flex-col gap-8">
+
+  <!-- Modo claro / oscuro -->
+  <div class="flex flex-col gap-3">
+    <p class="text-xs font-bold text-app-3 uppercase tracking-widest">Modo de visualización</p>
+    <div class="flex items-center justify-between bg-surface-3 rounded-xl px-4 py-3 border border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-theme-faded flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-theme">
+            {{ themeService.isDark() ? 'dark_mode' : 'light_mode' }}
+          </mat-icon>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-app">
+            {{ themeService.isDark() ? 'Modo oscuro' : 'Modo claro' }}
+          </p>
+          <p class="text-xs text-app-2">
+            {{ themeService.isDark() ? 'Interfaz con fondo oscuro' : 'Interfaz con fondo claro' }}
+          </p>
+        </div>
+      </div>
+      <mat-slide-toggle
+        [checked]="themeService.isDark()"
+        (change)="themeService.toggleMode()"
+        color="primary">
+      </mat-slide-toggle>
+    </div>
+  </div>
+
+  <!-- Color del tema -->
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <p class="text-xs font-bold text-app-3 uppercase tracking-widest">Color de la aplicación</p>
+      <span class="text-xs font-bold text-theme">{{ themeService.currentTheme().label }}</span>
+    </div>
+    <div class="grid grid-cols-5 gap-4">
+      @for (theme of themeService.themes; track theme.name) {
+        <button class="flex flex-col items-center gap-2 cursor-pointer bg-transparent border-0 p-0"
+          (click)="selectTheme(theme.name)">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
+            [class.ring-2]="themeService.currentThemeName() === theme.name"
+            [class.ring-offset-2]="themeService.currentThemeName() === theme.name"
+            [class.ring-theme]="themeService.currentThemeName() === theme.name"
+            [style.background]="theme.colors.gradient">
+            @if (themeService.currentThemeName() === theme.name) {
+              <mat-icon class="icon-md text-white">check</mat-icon>
+            }
+          </div>
+          <span class="text-center leading-tight text-[10px]"
+            [class]="themeService.currentThemeName() === theme.name
+              ? 'text-theme font-bold'
+              : 'text-app-2'">
+            {{ theme.label }}
+          </span>
+        </button>
+      }
+    </div>
+  </div>
+
+</div>

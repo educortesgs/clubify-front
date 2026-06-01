@@ -1,0 +1,48 @@
+{
+  "name": "clubify",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "node dist/clubify/server/server.mjs",
+    "dev": "ng serve",
+    "build": "ng build --configuration production",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "serve:ssr:clubify": "node dist/clubify/server/server.mjs"
+  },
+  "private": true,
+  "packageManager": "npm@10.8.2",
+  "dependencies": {
+    "@angular/cdk": "^21.2.10",
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/material": "^21.2.10",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/platform-server": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@angular/ssr": "^21.2.10",
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
+    "@tailwindcss/postcss": "^4.2.4",
+    "express": "^5.1.0",
+    "lenis": "^1.3.23",
+    "postcss": "^8.5.14",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "^4.2.4",
+    "tslib": "^2.3.0",
+    "@angular/build": "^21.2.10",
+    "@angular/cli": "^21.2.10",
+    "@angular/compiler-cli": "^21.2.0",
+    "typescript": "~5.9.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^20.17.19",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "vitest": "^4.0.8"
+  }
+}

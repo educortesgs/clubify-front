@@ -1,0 +1,69 @@
+<div [formGroup]="form">
+
+  <!-- ── MÓVIL: resumen + botón bottomsheet ── -->
+  <div class="flex sm:hidden items-center justify-between bg-surface-2 border border-app rounded-2xl px-4 py-3 card-glow-corner">
+    <div>
+      <p class="text-[10px] font-bold text-app-3 uppercase tracking-widest mb-0.5">Período</p>
+      <p class="text-sm font-black text-app">
+        @if (isAdmin()) { {{ getSedeLabel() }} · }
+        {{ getMesLabel() }} {{ form.get('anio')?.value }}
+      </p>
+    </div>
+    <button type="button" mat-stroked-button (click)="abrirBottomSheet()">
+      <mat-icon class="icon-md">tune</mat-icon>
+      Filtros
+    </button>
+  </div>
+
+  <!-- ── DESKTOP: sede + período ── -->
+  <div class="hidden sm:flex items-center justify-between bg-surface-2 border border-app rounded-2xl px-5 py-3 card-glow-corner gap-4">
+
+    @if (isAdmin()) {
+      <!-- Sede -->
+      <div class="flex items-center gap-3 flex-1">
+        <div class="w-8 h-8 rounded-lg bg-theme-faded flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-sm text-theme-light">location_on</mat-icon>
+        </div>
+        <mat-form-field class="field-compact flex-1">
+          <mat-label>Sede</mat-label>
+          <mat-select formControlName="sedeId">
+            <mat-option [value]="null">Total del club</mat-option>
+            @for (sede of sedes(); track sede.id) {
+              <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <!-- Divider -->
+      <div class="h-10 w-px bg-app"></div>
+    }
+
+    <!-- Período -->
+    <div class="flex items-center gap-3">
+      <div>
+        <p class="text-[10px] font-bold text-app-3 uppercase tracking-widest mb-0.5">Período</p>
+        <p class="text-sm font-black text-app">{{ getMesLabel() }} {{ form.get('anio')?.value }}</p>
+      </div>
+      <div class="flex gap-2">
+        <mat-form-field class="field-compact w-24">
+          <mat-label>Año</mat-label>
+          <mat-select formControlName="anio">
+            @for (anio of anios; track anio) {
+              <mat-option [value]="anio">{{ anio }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field class="field-compact w-36">
+          <mat-label>Mes</mat-label>
+          <mat-select formControlName="mes">
+            @for (mes of meses; track mes.value) {
+              <mat-option [value]="mes.value">{{ mes.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+  </div>
+
+</div>

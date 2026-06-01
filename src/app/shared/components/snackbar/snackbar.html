@@ -1,0 +1,11 @@
+<div class="flex items-center gap-3 min-w-[260px] max-w-[420px]">
+  <mat-icon class="snack-icon shrink-0">{{ icon }}</mat-icon>
+  <span class="text-sm font-medium leading-snug flex-1">{{ data.message }}</span>
+  <button
+    class="snack-close shrink-0 flex items-center justify-center rounded-full w-7 h-7 transition-colors"
+    (click)="ref.dismiss()"
+    aria-label="Cerrar"
+  >
+    <mat-icon class="icon-sm">close</mat-icon>
+  </button>
+</div>

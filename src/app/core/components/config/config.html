@@ -1,0 +1,66 @@
+<div class="min-h-screen app-depth-bg text-app font-sans pb-24 pt-12">
+  <div class="relative max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+    <!-- TÍTULO -->
+    <div>
+      <h1 class="text-2xl font-black text-app tracking-tight">Configuración</h1>
+      <p class="text-sm font-medium text-app-2">Administra las preferencias de tu club</p>
+    </div>
+
+    <!-- TABS CARD -->
+    <div class="bg-surface-2 border border-app rounded-2xl overflow-hidden card-glow-hero">
+      <mat-tab-group animationDuration="200ms" [selectedIndex]="selectedTab()" (selectedIndexChange)="onTabChange($event)">
+
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="icon-md">palette</mat-icon>
+            <span class="hidden sm:inline">Apariencia</span>
+          </ng-template>
+          <ng-template matTabContent>
+            <div class="p-4 sm:p-6">
+              <app-apariencia />
+            </div>
+          </ng-template>
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="icon-md">manage_accounts</mat-icon>
+            <span class="hidden sm:inline">Usuarios</span>
+          </ng-template>
+          <ng-template matTabContent>
+            <div class="p-4 sm:p-6">
+              <app-usuarios />
+            </div>
+          </ng-template>
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="icon-md">payments</mat-icon>
+            <span class="hidden sm:inline">Mensualidades</span>
+          </ng-template>
+          <ng-template matTabContent>
+            <div class="p-4 sm:p-6">
+              <app-mensualidades />
+            </div>
+          </ng-template>
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="icon-md">account_balance_wallet</mat-icon>
+            <span class="hidden sm:inline">Financiera</span>
+          </ng-template>
+          <ng-template matTabContent>
+            <div class="p-4 sm:p-6">
+              <app-financiera />
+            </div>
+          </ng-template>
+        </mat-tab>
+
+      </mat-tab-group>
+    </div>
+
+  </div>
+</div>

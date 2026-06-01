@@ -1,0 +1,82 @@
+<form [formGroup]="form"
+      class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3 card-glow-hero">
+
+  <!-- Fila 1: búsqueda (2/4) + sede (1/4) + grupo (1/4) -->
+  <div class="flex gap-2 sm:grid sm:grid-cols-4 items-center">
+
+    <div class="flex-1 sm:col-span-2 flex gap-2 items-center">
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Nombre o documento</mat-label>
+        <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+        <input matInput formControlName="busqueda" placeholder="Nombre o documento...">
+      </mat-form-field>
+
+      <button type="button" mat-stroked-button class="flex-shrink-0 btn-mobile-only"
+              (click)="abrirFiltros()" matTooltip="Filtros avanzados">
+        <mat-icon class="icon-md">tune</mat-icon>
+      </button>
+    </div>
+
+    <!-- Sede — solo desktop -->
+    <mat-form-field class="field-compact w-full desktop-only">
+      <mat-label>Sede</mat-label>
+      <mat-select formControlName="sedeId">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (sede of sedes; track sede.id) {
+          <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Grupo — solo desktop -->
+    <mat-form-field class="field-compact w-full desktop-only">
+      <mat-label>Grupo</mat-label>
+      <mat-select formControlName="grupoId">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (grupo of grupos(); track grupo.id) {
+          <mat-option [value]="grupo.id">{{ grupo.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (loadingGrupos()) {
+        <mat-hint>Cargando grupos...</mat-hint>
+      } @else if (!form.get('sedeId')?.value) {
+        <mat-hint>Selecciona una sede</mat-hint>
+      }
+    </mat-form-field>
+
+  </div>
+
+  <!-- Fila 2: estado + acciones -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+
+    <!-- Botones estado -->
+    <div class="flex items-center gap-1 bg-surface-2 rounded-xl p-1 w-full sm:w-auto">
+      @for (estado of estados; track estado.value) {
+        <button type="button"
+                class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5"
+                [class]="form.get('estadoFiltro')?.value === estado.value
+                  ? 'bg-gradient-theme text-white shadow-app'
+                  : 'bg-transparent text-app-2 hover:text-app hover:bg-surface-3'"
+                (click)="setEstado(estado.value)">
+          <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                [class]="estado.value === 'activos'
+                  ? 'bg-emerald-400'
+                  : estado.value === 'inactivos'
+                    ? 'bg-red-400'
+                    : 'bg-white/50'">
+          </span>
+          {{ estado.label }}
+        </button>
+      }
+    </div>
+
+    <div class="flex gap-2 w-full sm:w-auto">
+      <button type="button" mat-stroked-button class="flex-1 sm:flex-none" (click)="limpiar()">
+        <mat-icon class="icon-md">clear</mat-icon>
+        Limpiar
+      </button>
+    </div>
+
+  </div>
+
+</form>

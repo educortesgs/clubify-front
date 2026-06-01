@@ -1,0 +1,25 @@
+<nav class="footer-nav fixed bottom-0 left-0 right-0 h-16 nav-fixed flex items-stretch z-50 backdrop-blur-md">
+
+  @if (items().length === 0) {
+    <span class="text-red-400 text-xs p-2">DEBUG: items vacío</span>
+  }
+
+  @for (item of items(); track item.route) {
+    <a [routerLink]="item.route"
+      class="footer-item relative flex flex-col items-center justify-center gap-0.5 flex-1 cursor-pointer transition-colors"
+      [class.is-active]="esActivo($index)">
+
+      @if (esActivo($index)) {
+        <!-- Ícono activo: círculo elevado del color del tema -->
+        <span class="footer-bubble">
+          <mat-icon class="text-white icon-xl">{{ iconoDe(item, $index) }}</mat-icon>
+        </span>
+        <span class="text-[10px] font-extrabold text-theme mt-7">{{ item.label }}</span>
+      } @else {
+        <mat-icon class="text-app-3 icon-xl">{{ iconoDe(item, $index) }}</mat-icon>
+        <span class="text-[10px] font-semibold text-app-3">{{ item.label }}</span>
+      }
+    </a>
+  }
+
+</nav>

@@ -1,0 +1,69 @@
+<div class="flex flex-col gap-5 pb-safe">
+
+  <!-- Handle + título -->
+  <div class="flex flex-col items-center gap-4">
+    <div class="w-10 h-1 rounded-full bg-surface-3 mt-1"></div>
+    <div class="flex items-center justify-between w-full">
+      <h3 class="text-base font-black text-app">Filtros</h3>
+      <button
+        class="w-8 h-8 rounded-full bg-surface-2 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+        (click)="cerrar()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="data.form" class="flex flex-col gap-4">
+
+    <!-- Período -->
+    <div class="flex gap-3">
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Mes</mat-label>
+        <mat-select formControlName="mes">
+          @for (mes of data.meses; track mes.value) {
+            <mat-option [value]="mes.value">{{ mes.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Año</mat-label>
+        <mat-select formControlName="anio">
+          @for (anio of data.anios; track anio) {
+            <mat-option [value]="anio">{{ anio }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- Sede -->
+    <mat-form-field class="field-compact w-full">
+      <mat-label>Sede</mat-label>
+      <mat-select formControlName="sedeId">
+        <mat-option [value]="null">Todas las sedes</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Grupo -->
+    <mat-form-field class="field-compact w-full">
+      <mat-label>Grupo</mat-label>
+      <mat-select formControlName="grupoId">
+        <mat-option [value]="null">Todos los grupos</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </form>
+
+  <!-- Acciones -->
+  <div class="flex gap-3 pt-2">
+    <button type="button" mat-stroked-button class="flex-1" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button type="button" mat-raised-button color="primary" class="flex-1" (click)="aplicar()">
+      <mat-icon>filter_list</mat-icon>
+      Aplicar filtros
+    </button>
+  </div>
+
+</div>

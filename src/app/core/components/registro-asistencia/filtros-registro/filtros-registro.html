@@ -1,0 +1,25 @@
+<form [formGroup]="form"
+      class="bg-surface-2 border border-app rounded-2xl p-4 card-glow-hero">
+  <div class="flex flex-col sm:flex-row gap-3">
+
+    <mat-form-field class="field-compact flex-1">
+      <mat-label>Grupo</mat-label>
+      <mat-select formControlName="grupoId">
+        @if (mostrarTodos) {
+          <mat-option [value]="null">Todos los grupos</mat-option>
+        }
+        @for (g of grupos; track g.id) {
+          <mat-option [value]="g.id">{{ g.nombre }} · {{ g.sede }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="field-compact sm:w-52">
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="fecha">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+  </div>
+</form>

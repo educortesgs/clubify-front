@@ -1,0 +1,313 @@
+<div class="min-h-screen app-depth-bg text-app font-sans pb-24 pt-12">
+  <div class="relative max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+    <!-- ── TÍTULO ─────────────────────────────────────────────── -->
+    <div>
+      <h1 class="text-2xl font-black text-app tracking-tight">Historial de Asistencia</h1>
+      <p class="text-sm font-medium text-app-2">Visualización del registro de clases</p>
+    </div>
+
+    <!-- ── TABS ───────────────────────────────────────────────── -->
+    <div class="flex items-center gap-1 bg-surface-2 border border-app rounded-2xl p-1 w-fit">
+      @for (tab of tabs; track tab.index) {
+        <button
+          type="button"
+          class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all border-0 cursor-pointer"
+          [class]="tabActivo() === tab.index
+            ? 'bg-gradient-theme text-white shadow-app'
+            : tab.disabled
+              ? 'bg-transparent text-app-3 cursor-not-allowed opacity-40'
+              : 'bg-transparent text-app-2 hover:text-app hover:bg-surface-3'"
+          [disabled]="tab.disabled"
+          (click)="!tab.disabled && tabActivo.set(tab.index)">
+          <mat-icon class="icon-md">{{ tab.icon }}</mat-icon>
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <!-- ── FILTROS ─────────────────────────────────────────────── -->
+    <form [formGroup]="filtroForm"
+          class="bg-surface-2 border border-app rounded-2xl p-4 card-glow-hero">
+      <div class="flex gap-2 items-center">
+
+        <!-- Mes — solo desktop -->
+        <mat-form-field class="field-compact flex-1 desktop-only">
+          <mat-label>Mes</mat-label>
+          <mat-select formControlName="mes">
+            @for (mes of meses; track mes.value) {
+              <mat-option [value]="mes.value">{{ mes.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Año — solo desktop -->
+        <mat-form-field class="field-compact w-28 desktop-only">
+          <mat-label>Año</mat-label>
+          <mat-select formControlName="anio">
+            @for (anio of anios; track anio) {
+              <mat-option [value]="anio">{{ anio }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Sede — solo desktop -->
+        <mat-form-field class="field-compact flex-1 desktop-only">
+          <mat-label>Sede</mat-label>
+          <mat-select formControlName="sedeId">
+            <mat-option [value]="null">Todas las sedes</mat-option>
+            @for (s of sedes(); track s.id) {
+              <mat-option [value]="s.id">{{ s.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Grupo — solo desktop -->
+        <mat-form-field class="field-compact flex-1 desktop-only">
+          <mat-label>Grupo</mat-label>
+          <mat-select formControlName="grupoId">
+            <mat-option [value]="null">Todos los grupos</mat-option>
+            @for (g of grupos(); track g.id) {
+              <mat-option [value]="g.id">{{ g.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Búsqueda — siempre visible -->
+        <mat-form-field class="field-compact flex-1">
+          <mat-label>Buscar deportista</mat-label>
+          <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+          <input matInput placeholder="Nombre..." (input)="onBusqueda($event)">
+        </mat-form-field>
+
+        <!-- Filtros avanzados — solo mobile -->
+        <button type="button" mat-stroked-button class="flex-shrink-0 btn-mobile-only"
+                (click)="abrirFiltros()" matTooltip="Filtros avanzados">
+          <mat-icon class="icon-md">tune</mat-icon>
+        </button>
+
+      </div>
+    </form>
+
+    <!-- ── STATS HERO ──────────────────────────────────────────── -->
+    @if (historial(); as h) {
+      <div class="bg-surface-2 border border-app rounded-3xl p-5 card-glow-hero flex items-center gap-5">
+
+        <!-- Círculo de progreso -->
+        <div class="relative w-20 h-20 flex-shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+            <circle cx="50" cy="50" r="38" fill="none"
+                    stroke="rgba(255,255,255,0.08)" stroke-width="10" />
+            <circle cx="50" cy="50" r="38" fill="none"
+                    class="stroke-theme" stroke-width="7" stroke-linecap="round"
+                    [attr.stroke-dasharray]="asistenciaDashArray(h.porcentajeGeneral)"
+                    stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-0">
+            <p class="text-lg font-extrabold text-gradient-theme leading-none">{{ h.porcentajeGeneral }}%</p>
+          </div>
+        </div>
+
+        <!-- Texto -->
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-theme-light uppercase tracking-widest mb-0.5">{{ getMesLabel() }}</p>
+          <p class="text-sm font-semibold text-app-2">asistencia general</p>
+        </div>
+
+        <!-- Asistidos hoy -->
+        <div class="text-right flex-shrink-0 flex flex-col items-center gap-0.5
+                    pl-5 border-l border-app">
+          <div class="w-10 h-10 rounded-xl bg-theme-faded flex items-center justify-center mb-1">
+            <mat-icon class="text-theme-light icon-lg">group</mat-icon>
+          </div>
+          <p class="text-2xl font-extrabold text-app leading-none">{{ h.asistidosHoy }}/{{ h.totalHoy }}</p>
+          <p class="text-[10px] font-semibold text-app-3 uppercase tracking-wide">hoy</p>
+        </div>
+
+      </div>
+    }
+
+    <!-- ── LOADING ─────────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-20 gap-3">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="text-xs font-semibold text-app-2">Cargando historial...</p>
+      </div>
+
+    <!-- ── VACÍO ────────────────────────────────────────────────── -->
+    } @else if (!loading() && deportistasFiltrados().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 gap-4">
+        <div class="w-20 h-20 rounded-3xl bg-surface flex items-center justify-center border border-app">
+          <mat-icon class="text-app-3 icon-3xl">event_busy</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-base font-black text-app mb-1">Sin registros</p>
+          <p class="text-sm text-app-2">No hay datos de asistencia para los filtros aplicados</p>
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- Leyenda de estados -->
+      <div class="grid grid-cols-5 gap-2">
+        @for (item of leyenda; track item.icono) {
+          <div class="bg-surface-2 border border-app rounded-2xl p-3 flex flex-col items-center gap-2 card-glow-corner">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" [class]="item.bg">
+              <mat-icon class="icon-xl" [class]="item.color">{{ item.icono }}</mat-icon>
+            </div>
+            <p class="text-[9px] font-bold text-center leading-tight" [class]="item.color">{{ item.label }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- Contador -->
+      <p class="text-xs font-bold text-app-2 -mb-2">
+        {{ deportistasFiltrados().length }} deportistas
+      </p>
+
+      <!-- ── TABLA DESKTOP ────────────────────────────────────── -->
+      <!-- Solo las celdas de días hacen scroll horizontal.
+           Deportista (izquierda), Asistidos y Faltas (derecha) permanecen sticky. -->
+      <div class="hidden sm:block bg-surface-2 border border-app rounded-2xl card-glow-hero overflow-hidden">
+        <div class="overflow-auto max-h-[70vh]">
+          <table class="w-full border-separate border-spacing-0">
+
+            <thead>
+              <tr>
+                <th class="sticky left-0 top-0 z-30 bg-surface-2 text-left px-5 py-3.5
+                           text-xs font-bold text-app-2 uppercase tracking-wide w-[210px] min-w-[210px] max-w-[210px]
+                           border-b border-r border-app">
+                  Deportista
+                </th>
+                @for (clase of clases(); track clase.fecha) {
+                  <th class="sticky top-0 z-20 bg-surface-2 text-center px-1 py-3 w-11 min-w-[44px] border-b border-app">
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="text-[9px] font-bold text-app-3 uppercase leading-none">{{ clase.diaSemana }}</span>
+                      <span class="text-xs font-bold text-app-2 leading-none">{{ clase.dia }}</span>
+                    </div>
+                  </th>
+                }
+                <th class="sticky right-[80px] top-0 z-30 bg-surface-2 text-center px-4 py-3.5
+                           text-xs font-bold text-app-2 uppercase tracking-wide w-[100px] min-w-[100px] max-w-[100px]
+                           border-b border-l border-app">
+                  Asistidos
+                </th>
+                <th class="sticky right-0 top-0 z-30 bg-surface-2 text-center px-4 py-3.5
+                           text-xs font-bold text-app-2 uppercase tracking-wide w-[80px] min-w-[80px] max-w-[80px]
+                           border-b border-app">
+                  Faltas
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (d of deportistasFiltrados(); track d.id) {
+                <tr class="group transition-colors row-glow-hover">
+
+                  <!-- Nombre + apellidos (sticky izquierda) -->
+                  <td class="sticky left-0 z-10 bg-surface-2 group-hover:bg-surface-3
+                             transition-colors px-5 py-3
+                             w-[210px] min-w-[210px] max-w-[210px]
+                             border-b border-r border-app group-last:border-b-0">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-sm font-bold text-app leading-tight">{{ d.nombres }}</span>
+                      <span class="text-xs font-medium text-app-3 leading-tight">{{ d.apellidos }}</span>
+                    </div>
+                  </td>
+
+                  <!-- Celdas de estado por día -->
+                  @for (clase of clases(); track clase.fecha) {
+                    <td class="text-center px-1 py-3.5 border-b border-app group-last:border-b-0">
+                      <span [class]="claseCelda(d.registros[clase.fecha])">
+                        @if (d.registros[clase.fecha]) {
+                          <mat-icon class="icon-sm">{{ iconoEstado(d.registros[clase.fecha]) }}</mat-icon>
+                        } @else {
+                          —
+                        }
+                      </span>
+                    </td>
+                  }
+
+                  <!-- Asistidos / total (sticky derecha) -->
+                  <td class="sticky right-[80px] z-10 bg-surface-2 group-hover:bg-surface-3
+                             transition-colors text-center px-4 py-3.5 text-sm font-bold text-app
+                             w-[100px] min-w-[100px] max-w-[100px]
+                             border-b border-l border-app group-last:border-b-0">
+                    {{ d.asistidos }}/{{ d.totalClases }}
+                  </td>
+
+                  <!-- Faltas (sticky derecha) -->
+                  <td class="sticky right-0 z-10 bg-surface-2 group-hover:bg-surface-3
+                             transition-colors text-center px-4 py-3.5 text-sm font-extrabold
+                             w-[80px] min-w-[80px] max-w-[80px]
+                             border-b border-app group-last:border-b-0"
+                      [class]="claseFaltas(d.faltas)">
+                    {{ d.faltas }}
+                  </td>
+
+                </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CARDS MOBILE ─────────────────────────────────────── -->
+      <div class="flex flex-col gap-3 sm:hidden">
+        @for (d of deportistasFiltrados(); track d.id) {
+          <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3 card-glow-corner">
+
+            <!-- Cabecera: nombre + totales -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-black text-app leading-tight">
+                  {{ d.nombres }} {{ d.apellidos }}
+                </h3>
+              </div>
+              <div class="flex items-center gap-4 flex-shrink-0">
+                <div class="text-right">
+                  <p class="text-base font-extrabold text-app leading-tight">{{ d.asistidos }}/{{ d.totalClases }}</p>
+                  <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">asistencias</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-base font-extrabold leading-tight" [class]="claseFaltas(d.faltas)">
+                    {{ d.faltas }}
+                  </p>
+                  <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">faltas</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separador -->
+            <div class="h-px bg-surface-3"></div>
+
+            <!-- Carousel de días -->
+            <div class="overflow-x-auto scrollbar-none">
+              <div class="flex gap-2.5 w-max">
+                @for (clase of clases(); track clase.fecha) {
+                  <div class="flex flex-col items-center gap-1">
+                    <span class="text-[9px] font-bold text-app-3 leading-none">{{ clase.diaSemana }}</span>
+                    <span class="text-[10px] font-bold text-app-2 leading-none">{{ clase.dia }}</span>
+                    <span [class]="claseCeldaMobile(d.registros[clase.fecha])">
+                      @if (d.registros[clase.fecha]) {
+                        <mat-icon class="icon-sm" [class]="colorIconoEstado(d.registros[clase.fecha])">
+                          {{ iconoEstado(d.registros[clase.fecha]) }}
+                        </mat-icon>
+                      } @else {
+                        <span class="text-app-3 font-bold text-xs leading-none">—</span>
+                      }
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+
+          </div>
+        }
+      </div>
+
+    }
+
+  </div>
+</div>

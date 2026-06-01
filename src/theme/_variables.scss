@@ -1,0 +1,101 @@
+// =============================================================
+// Clubify — Design Tokens
+// src/theme/_variables.scss
+// =============================================================
+
+// Lilas
+$lila-50:  #f5f0fc;
+$lila-100: #e8dbf7;
+$lila-200: #d4bdf2;
+$lila-300: #ba97ea;
+$lila-400: #a376e0;
+$lila-500: #8b5cd4;
+$lila-600: #7848c4;
+$lila-700: #6337b0;
+$lila-800: #502a96;
+$lila-900: #371c74;
+
+// Acento (violeta vivo)
+$accent-light:   #e9d5ff;
+$accent-default: #c084fc;
+$accent-dark:    #9333ea;
+
+// Grises fríos
+$grey-50:  #fafafa;
+$grey-100: #f4f4f6;
+$grey-200: #e8e8ed;
+$grey-300: #d1d1db;
+$grey-400: #a8a8b8;
+$grey-500: #7f7f96;
+$grey-600: #5c5c73;
+$grey-700: #434358;
+$grey-800: #2d2d3d;
+$grey-900: #1a1a28;
+
+// Blancos
+$white:       #ffffff;
+$white-soft:  #f8f7fc;
+$white-warm:  #f2f0f8;
+
+// Semánticos
+$color-error:   #d32f2f;
+$color-success: #388e3c;
+$color-warn:    #f57c00;
+
+// Tipografía
+$font-family: 'Poppins', sans-serif;
+
+// Sombras con tinte lila
+$shadow-sm: 0 1px 4px 0 rgba(139, 92, 212, 0.08);
+$shadow-md: 0 4px 16px 0 rgba(139, 92, 212, 0.12);
+$shadow-lg: 0 8px 32px 0 rgba(139, 92, 212, 0.16);
+
+// Radios
+$radius-sm:   6px;
+$radius-md:   12px;
+$radius-lg:   20px;
+$radius-full: 9999px;
+
+// CSS Custom Properties (accesibles desde HTML)
+:root {
+  --lila-50:  #{$lila-50};
+  --lila-100: #{$lila-100};
+  --lila-200: #{$lila-200};
+  --lila-300: #{$lila-300};
+  --lila-400: #{$lila-400};
+  --lila-500: #{$lila-500};
+  --lila-600: #{$lila-600};
+  --lila-700: #{$lila-700};
+  --lila-800: #{$lila-800};
+  --lila-900: #{$lila-900};
+
+  --accent-light:   #{$accent-light};
+  --accent-default: #{$accent-default};
+  --accent-dark:    #{$accent-dark};
+
+  --grey-50:  #{$grey-50};
+  --grey-100: #{$grey-100};
+  --grey-200: #{$grey-200};
+  --grey-300: #{$grey-300};
+  --grey-400: #{$grey-400};
+  --grey-500: #{$grey-500};
+  --grey-600: #{$grey-600};
+  --grey-700: #{$grey-700};
+  --grey-800: #{$grey-800};
+  --grey-900: #{$grey-900};
+
+  --white:      #{$white};
+  --white-soft: #{$white-soft};
+  --white-warm: #{$white-warm};
+
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+
+  --radius-sm:   #{$radius-sm};
+  --radius-md:   #{$radius-md};
+  --radius-lg:   #{$radius-lg};
+  --radius-full: #{$radius-full};
+
+  --font-family: #{$font-family};
+}

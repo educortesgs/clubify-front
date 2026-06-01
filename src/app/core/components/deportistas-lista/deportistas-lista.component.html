@@ -1,0 +1,195 @@
+<div class="min-h-screen app-depth-bg text-app font-sans pb-24">
+    <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+        <!-- TÍTULO -->
+        <div>
+            <h1 class="text-2xl font-black text-app tracking-tight">Deportistas Activos</h1>
+            <p class="text-sm font-medium text-app-2">Gestión de deportistas del club</p>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="bg-surface border border-app rounded-2xl p-5 card-glow-corner">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+
+                <mat-form-field  class="field-compact w-full">
+                    <mat-label>Sede</mat-label>
+                    <mat-select [(ngModel)]="filtros.sedeId">
+                        <mat-option [value]="null">Todas</mat-option>
+                        @for (sede of sedes(); track sede.id) {
+                        <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field  class="field-compact w-full">
+                    <mat-label>Nivel</mat-label>
+                    <mat-select [(ngModel)]="filtros.nivelId">
+                        <mat-option [value]="null">Todos</mat-option>
+                        @for (nivel of niveles(); track nivel.id) {
+                        <mat-option [value]="nivel.id">{{ nivel.nombre }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <div class="flex gap-2 pb-0.5">
+                    <button mat-raised-button color="primary" class="flex-1" (click)="aplicarFiltros()">
+                        <mat-icon>search</mat-icon>
+                        Filtrar
+                    </button>
+                    <button mat-stroked-button (click)="limpiarFiltros()">
+                        <mat-icon>clear</mat-icon>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="bg-surface border border-app rounded-2xl overflow-hidden card-glow-top">
+
+            <!-- Header de la card -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-app">
+                <div class="flex items-center gap-2">
+                    <mat-icon class="text-theme-light" class="icon-lg">group</mat-icon>
+                    <p class="text-sm font-black text-app">Listado de deportistas</p>
+                </div>
+                @if (!loading()) {
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-theme-faded text-theme-light">
+                    {{ filteredDeportistas().length }} registros
+                </span>
+                }
+            </div>
+
+            <!-- Loading -->
+            @if (loading()) {
+            <div class="flex flex-col items-center justify-center py-16 gap-3">
+                <mat-spinner diameter="36"></mat-spinner>
+                <p class="text-xs font-semibold text-app-2">Cargando deportistas...</p>
+            </div>
+            } @else {
+
+            <div class="overflow-x-auto">
+                <table mat-table [dataSource]="filteredDeportistas()" class="table-theme w-full">
+
+                    <!-- Foto -->
+                    <ng-container matColumnDef="foto">
+                        <th mat-header-cell *matHeaderCellDef></th>
+                        <td mat-cell *matCellDef="let d">
+                            <div
+                                class="w-9 h-9 rounded-full bg-theme-faded flex items-center justify-center text-xs font-black text-theme-light">
+                                {{ initial(d.nombres) }}{{ initial(d.apellidos) }}
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <!-- Nombre -->
+                    <ng-container matColumnDef="nombre">
+                        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                        <td mat-cell *matCellDef="let d">
+                            <p class="text-sm font-bold text-app">{{ getNombreCompleto(d) }}</p>
+                            <p class="text-xs font-medium text-app-2">{{ d.documentoNumero || '—' }}</p>
+                        </td>
+                    </ng-container>
+
+                    <!-- Documento -->
+                    <ng-container matColumnDef="documento">
+                        <th mat-header-cell *matHeaderCellDef>Documento</th>
+                        <td mat-cell *matCellDef="let deportista">
+                            {{ deportista.documentoNumero || 'No registra' }}
+                        </td>
+                    </ng-container>
+
+                    <!-- Municipio -->
+                    <ng-container matColumnDef="municipio">
+                        <th mat-header-cell *matHeaderCellDef>Municipio</th>
+                        <td mat-cell *matCellDef="let d">
+                            <span class="text-sm font-medium text-app-2">{{ d.municipio || 'No registra' }}</span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Teléfono -->
+                    <ng-container matColumnDef="telefono">
+                        <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+                        <td mat-cell *matCellDef="let d">
+                            <span class="text-sm font-medium text-app-2">{{ d.telefono || 'No registra' }}</span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Sede -->
+                    <ng-container matColumnDef="sede">
+                        <th mat-header-cell *matHeaderCellDef>Sede</th>
+                        <td mat-cell *matCellDef="let d">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-theme-faded text-theme-light">
+                                {{ d.sede?.nombre }}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Nivel -->
+                    <ng-container matColumnDef="nivel">
+                        <th mat-header-cell *matHeaderCellDef>Nivel</th>
+                        <td mat-cell *matCellDef="let d">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-theme-second-faded text-theme-light">
+                                {{ d.nivel?.nombre }}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Carnet -->
+                    <ng-container matColumnDef="carnet">
+                        <th mat-header-cell *matHeaderCellDef>Carnet</th>
+                        <td mat-cell *matCellDef="let d">
+                            @if (d.tieneCarnet) {
+                            <span
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400">
+                                <mat-icon class="icon-xs">check_circle</mat-icon>
+                                Sí
+                            </span>
+                            } @else {
+                            <span
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-400">
+                                <mat-icon class="icon-xs">cancel</mat-icon>
+                                No
+                            </span>
+                            }
+                        </td>
+                    </ng-container>
+
+                    <!-- Acciones -->
+                    <ng-container matColumnDef="acciones">
+                        <th mat-header-cell *matHeaderCellDef></th>
+                        <td mat-cell *matCellDef="let d">
+                            <button mat-icon-button (click)="verDetalle(d.id)" matTooltip="Ver detalle"
+                                class="hover:bg-theme-faded transition-colors">
+                                <mat-icon class="text-theme-light"
+                                    class="icon-md">visibility</mat-icon>
+                            </button>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+                    <!-- Empty state -->
+                    <tr class="mat-row" *matNoDataRow>
+                        <td [attr.colspan]="displayedColumns.length">
+                            <div class="flex flex-col items-center justify-center py-16 gap-3">
+                                <div class="w-16 h-16 rounded-2xl bg-surface-2 flex items-center justify-center">
+                                    <mat-icon class="text-app-3"
+                                        style="font-size:32px;width:32px;height:32px">sports_score</mat-icon>
+                                </div>
+                                <p class="text-sm font-bold text-app">Sin resultados</p>
+                                <p class="text-xs text-app-2">No hay deportistas activos con los filtros aplicados</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </div>
+            }
+        </div>
+
+    </div>
+</div>

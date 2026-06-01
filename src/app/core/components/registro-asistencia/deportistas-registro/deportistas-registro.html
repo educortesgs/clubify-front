@@ -1,0 +1,239 @@
+<!-- ── PLACEHOLDER: sin grupo seleccionado ─────────────────────── -->
+@if (!filtros || filtros.grupoId == null) {
+  <div class="flex flex-col items-center justify-center py-20 gap-4">
+    <div class="w-20 h-20 rounded-3xl bg-surface-2 flex items-center justify-center border border-app">
+      <mat-icon class="text-app-3 icon-3xl">filter_alt</mat-icon>
+    </div>
+    <div class="text-center">
+      <p class="text-base font-black text-app mb-1">Selecciona un grupo</p>
+      <p class="text-sm text-app-2">Escoge un grupo para registrar la asistencia</p>
+    </div>
+  </div>
+
+<!-- ── LOADING ─────────────────────────────────────────────────── -->
+} @else if (loading()) {
+  <div class="flex flex-col items-center justify-center py-20 gap-3">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p class="text-xs font-semibold text-app-2">Cargando deportistas...</p>
+  </div>
+
+} @else {
+<div class="flex flex-col gap-5">
+
+  @if (deportistas().length > 0) {
+
+  <!-- ── RESUMEN (solo desktop) ──────────────────────────────── -->
+  <div class="hidden sm:flex items-center gap-2 bg-surface-2 border border-app rounded-2xl p-4 card-glow-hero flex-wrap">
+    <p class="text-sm font-bold text-app-2 flex-shrink-0 mr-2">Resumen</p>
+    @for (e of ESTADOS; track e.key) {
+      <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border" [class]="e.bg + ' ' + e.border.replace('border-','border-').replace('/40','/30')">
+        <mat-icon class="icon-sm" [class]="e.text">{{ e.icon }}</mat-icon>
+        <span class="text-sm font-extrabold" [class]="e.text">{{ resumen()[e.key] }}</span>
+        <span class="text-[11px] font-semibold text-app-3">{{ e.label }}</span>
+      </div>
+    }
+    <div class="ml-auto text-right">
+      <p class="text-[10px] font-bold text-app-2 uppercase tracking-wide">Total</p>
+      <p class="text-xl font-extrabold text-app leading-tight">{{ deportistas().length }}
+        <span class="text-xs font-semibold text-app-2">deportistas</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ── BARRA ACCIONES + BÚSQUEDA (solo desktop) ──────────────── -->
+  <div class="hidden sm:flex items-center gap-2 flex-wrap">
+    <span class="text-sm font-bold text-app-2 mr-1 ml-2">Todos:</span>
+    @for (e of ESTADOS_MASIVOS; track e.key) {
+      <button
+        type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer"
+        [class]="e.bg + ' ' + e.border + ' ' + e.text"
+        (click)="marcarTodos(e.key)">
+        <mat-icon class="icon-sm">{{ e.icon }}</mat-icon>
+        {{ e.labelMasivo ?? e.label }}
+      </button>
+    }
+    <mat-form-field class="field-compact ml-auto w-52">
+      <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+      <input matInput placeholder="Buscar deportista..." (input)="onBusqueda($event)">
+    </mat-form-field>
+  </div>
+
+  <!-- ── ACCIONES MASIVAS MOBILE ────────────────────────────────── -->
+  <div class="sm:hidden flex flex-col gap-3 bg-surface-2 border border-app rounded-2xl p-4 card-glow-hero">
+    <p class="text-sm font-bold text-app-2">Marcar todos:</p>
+    <div class="grid grid-cols-5 gap-2">
+      @for (e of ESTADOS; track e.key) {
+        <button
+          type="button"
+          class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-2xl transition-all cursor-pointer touch-manipulation"
+          [class]="claseBtnMasivo(e.key)"
+          (click)="marcarTodos(e.key)">
+          <mat-icon class="icon-2xl" [class]="e.text">{{ e.icon }}</mat-icon>
+          <span class="text-[9px] font-bold leading-tight text-center" [class]="e.text">{{ e.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- TABLA MOBILE — de extremo a extremo en pantallas pequeñas   -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <div class="sm:hidden bg-surface-2 border-y border-app overflow-hidden -mx-4 sm:mx-0 sm:rounded-2xl sm:border-x card-glow-hero">
+    <div class="overflow-x-auto scrollbar-none">
+      <table class="w-full">
+
+        <!-- Cabecera: solo icono coloreado + conteo (sin label de texto) -->
+        <thead>
+          <tr class="bg-surface-3/50">
+            <th class="sticky left-0 z-10 bg-surface-3/50 text-left px-4 py-3 text-[10px] font-bold text-app-2 uppercase tracking-wide min-w-[150px]">
+              Deportistas
+            </th>
+            @for (e of ESTADOS; track e.key) {
+              <th class="text-center px-2 py-2.5 min-w-[48px]">
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center"
+                       [class]="e.bg">
+                    <mat-icon class="icon-md" [class]="e.text">{{ e.icon }}</mat-icon>
+                  </div>
+                  <span class="text-sm font-extrabold leading-none" [class]="e.text">
+                    {{ resumen()[e.key] }}
+                  </span>
+                </div>
+              </th>
+            }
+          </tr>
+        </thead>
+
+        <!-- Filas: borde izquierdo coloreado + glow interior según mensualidad -->
+        <tbody>
+          @for (d of deportistasFiltrados(); track d.id) {
+            <tr class="row-sep transition-colors hover:bg-surface-3/25">
+
+              <!-- Nombre + apellido — línea ámbar a la izquierda si debe mensualidad -->
+              <td [class]="claseCeldaNombreMobile(d.mensualidadAlDia)">
+                <p class="text-sm font-black text-app leading-tight">{{ d.nombres }}</p>
+                <p class="text-xs font-medium text-app-3 leading-tight">{{ d.apellidos }}</p>
+              </td>
+
+              <!-- Botones de estado -->
+              @for (e of ESTADOS; track e.key) {
+                <td class="text-center px-1 py-3.5">
+                  <button
+                    type="button"
+                    class="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 ease-out cursor-pointer mx-auto touch-manipulation"
+                    [class]="claseBtn(d, e.key)"
+                    (click)="marcar(d.id, e.key)">
+                    <mat-icon [class]="'icon-xl ' + claseIcono(d, e.key)">{{ e.icon }}</mat-icon>
+                  </button>
+                </td>
+              }
+
+            </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- TABLA DESKTOP                                                -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <div class="hidden sm:block bg-surface-2 border border-app rounded-2xl card-glow-hero overflow-hidden">
+    <table class="w-full">
+
+      <!-- Cabecera: icono + label + conteo en negrita -->
+      <thead>
+        <tr class="bg-surface-3/40">
+          <th class="text-left px-6 py-4 text-xs font-bold text-app-2 uppercase tracking-wide w-[260px]">
+            Deportistas
+          </th>
+          @for (e of ESTADOS; track e.key) {
+            <th class="text-center px-4 py-4">
+              <div class="flex flex-col items-center gap-1">
+                <!-- Icono en círculo coloreado -->
+                <div class="w-10 h-10 rounded-full flex items-center justify-center"
+                     [class]="e.bg">
+                  <mat-icon class="icon-lg" [class]="e.text">{{ e.icon }}</mat-icon>
+                </div>
+                <span class="text-[11px] font-semibold text-app-3 leading-none mt-0.5">{{ e.label }}</span>
+                <span class="text-base font-extrabold leading-tight" [class]="e.text">{{ resumen()[e.key] }}</span>
+              </div>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <!-- Filas de deportistas -->
+      <tbody>
+        @for (d of deportistasFiltrados(); track d.id) {
+          <tr class="row-sep group transition-colors hover:bg-surface-3/30">
+
+            <!-- Nombre + apellido + badge mensualidad (solo si debe) -->
+            <td class="px-6 py-4">
+              <div class="flex flex-col gap-1">
+                <p class="text-sm font-black text-app leading-tight">{{ d.nombres }}</p>
+                <p class="text-xs font-medium text-app-3 leading-tight">{{ d.apellidos }}</p>
+                @if (!d.mensualidadAlDia) {
+                  <span class="inline-flex items-center self-start gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border mt-0.5 bg-amber-500/15 text-amber-400 border-amber-500/30"
+                        matTooltip="Debe pagar la mensualidad">
+                    <mat-icon class="icon-xs">warning</mat-icon>Mensualidad
+                  </span>
+                }
+              </div>
+            </td>
+
+            <!-- Botones de estado -->
+            @for (e of ESTADOS; track e.key) {
+              <td class="text-center px-4 py-4">
+                <button
+                  type="button"
+                  class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 ease-out cursor-pointer mx-auto touch-manipulation"
+                  [class]="claseBtn(d, e.key)"
+                  (click)="marcar(d.id, e.key)"
+                  [matTooltip]="e.label">
+                  <mat-icon [class]="'icon-2xl ' + claseIcono(d, e.key)">{{ e.icon }}</mat-icon>
+                </button>
+              </td>
+            }
+
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+  } @else {
+
+  <!-- ── ESTADO VACÍO: grupo sin deportistas ─────────────────────── -->
+  <div class="flex flex-col items-center justify-center py-20 gap-4">
+    <div class="w-20 h-20 rounded-3xl bg-surface-2 flex items-center justify-center border border-app">
+      <mat-icon class="text-app-3 icon-3xl">group_off</mat-icon>
+    </div>
+    <div class="text-center">
+      <p class="text-base font-black text-app mb-1">Sin deportistas</p>
+      <p class="text-sm text-app-2">Este grupo no tiene deportistas registrados</p>
+    </div>
+  </div>
+
+  } <!-- end @if deportistas -->
+
+  <!-- ── GUARDAR ASISTENCIA — único botón responsive ──────────────────────
+       Mobile  → fijo flotante encima de la barra inferior.
+       Desktop → al final de la tabla, centrado.
+       Aparece SOLO cuando existen cambios pendientes. -->
+  @if (cambiosPendientes()) {
+    <button type="button" mat-raised-button color="primary"
+            class="w-full sm:w-auto !rounded-xl self-center sm:px-8"
+            [disabled]="saving()"
+            (click)="guardar()">
+      @if (saving()) { <mat-spinner diameter="16" class="btn-spinner mr-1"></mat-spinner> }
+      @else { <mat-icon class="icon-sm mr-1">save</mat-icon> }
+      Guardar asistencia
+    </button>
+  }
+
+</div>
+} <!-- end @else loading -->

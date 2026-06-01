@@ -1,0 +1,254 @@
+<div class="min-h-screen bg-gray-100 py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+
+        <!-- Loading -->
+        @if (loading) {
+        <div class="flex justify-center items-center py-20">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p class="ml-4 text-gray-600">Verificando acceso...</p>
+        </div>
+        }
+        <!-- Error -->
+        @if(!loading && !tokenValido && mensajeError) {
+        <div class="bg-red-100 border-l-4 border-red-500 p-4 rounded">
+            <p class="text-red-700">{{ mensajeError }}</p>
+        </div>
+        }
+
+        <!-- Formulario -->
+        @if(!loading && tokenValido) {
+        <form [formGroup]="formularioForm" (ngSubmit)="onSubmit()" class="bg-white rounded-lg shadow-lg p-6">
+
+            <h1 class="text-2xl font-bold mb-6 text-center text-blue-800">Registro de Deportista</h1>
+
+            <!-- Información Personal -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-4 text-gray-700">Información Personal</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>Tipo Identificación</mat-label>
+                        <mat-select formControlName="tipoIdentificacion">
+                            <mat-option value="CC">Cédula de Ciudadanía (CC)</mat-option>
+                            <mat-option value="CE">Cédula de Extranjería (CE)</mat-option>
+                            <mat-option value="TI">Tarjeta de Identidad (TI)</mat-option>
+                            <mat-option value="Pasaporte">Pasaporte</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Municipio</mat-label>
+                        <input matInput formControlName="municipio" placeholder="Ej: Medellín">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Departamento</mat-label>
+                        <input matInput formControlName="departamento" placeholder="Ej: Antioquia">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Dirección</mat-label>
+                        <input matInput formControlName="direccion" placeholder="Calle 123 #45-67">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Barrio</mat-label>
+                        <input matInput formControlName="barrio">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Teléfono</mat-label>
+                        <input matInput formControlName="telefono" placeholder="3001234567">
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Información Médica -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-4 text-gray-700">Información Médica</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>EPS</mat-label>
+                        <input matInput formControlName="eps" placeholder="Nombre de la EPS">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Grupo Sanguíneo</mat-label>
+                        <mat-select formControlName="grupoSanguineo">
+                            <mat-option value="">Seleccione</mat-option>
+                            <mat-option value="A+">A+</mat-option>
+                            <mat-option value="A-">A-</mat-option>
+                            <mat-option value="B+">B+</mat-option>
+                            <mat-option value="B-">B-</mat-option>
+                            <mat-option value="AB+">AB+</mat-option>
+                            <mat-option value="AB-">AB-</mat-option>
+                            <mat-option value="O+">O+</mat-option>
+                            <mat-option value="O-">O-</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full md:col-span-2">
+                        <mat-label>Alérgico A</mat-label>
+                        <textarea matInput formControlName="alergicoA" rows="2"
+                            placeholder="Ej: Penicilina, mariscos, polen"></textarea>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Información Académica -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-4 text-gray-700">Información Académica</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>Establecimiento Educativo</mat-label>
+                        <input matInput formControlName="establecimientoEducativo"
+                            placeholder="Nombre del colegio o universidad">
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full">
+                        <mat-label>Nivel Educativo</mat-label>
+                        <mat-select formControlName="nivelEducativo">
+                            <mat-option value="">Seleccione</mat-option>
+                            <mat-option value="Primaria">Primaria</mat-option>
+                            <mat-option value="Secundaria">Secundaria</mat-option>
+                            <mat-option value="Media">Media</mat-option>
+                            <mat-option value="Técnico">Técnico</mat-option>
+                            <mat-option value="Tecnólogo">Tecnólogo</mat-option>
+                            <mat-option value="Profesional">Profesional</mat-option>
+                            <mat-option value="Posgrado">Posgrado</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Documentos - SIN matInput para archivos -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-4 text-gray-700">Documentos Requeridos (PDF)</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Documento Identidad -->
+                    <div class="border border-gray-300 rounded-lg p-4">
+                        <label class="block text-gray-700 font-medium mb-2" for="documentoPdf">Documento de Identidad
+                            *</label>
+                        <input type="file" accept=".pdf" (change)="onFileChange($event, 'documentoPdf')" class="w-full">
+                        @if(nombreArchivos.documento) {
+                        <p class="text-sm text-green-600 mt-1">
+                            Archivo: {{ nombreArchivos.documento }}
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Documento Acudiente -->
+                    <div class="border border-gray-300 rounded-lg p-4">
+                        <label class="block text-gray-700 font-medium mb-2" for="acudientePdf">Documento del Acudiente
+                            *</label>
+                        <input type="file" accept=".pdf" (change)="onFileChange($event, 'acudientePdf')" class="w-full">
+                        @if(nombreArchivos.acudiente) {
+                        <p class="text-sm text-green-600 mt-1">
+                            Archivo: {{ nombreArchivos.acudiente }}
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Certificado EPS -->
+                    <div class="border border-gray-300 rounded-lg p-4">
+                        <label class="block text-gray-700 font-medium mb-2" for="epsPdf">Certificado EPS *</label>
+                        <input type="file" accept=".pdf" (change)="onFileChange($event, 'epsPdf')" class="w-full">
+                        @if(nombreArchivos.eps) {
+                        <p class="text-sm text-green-600 mt-1">
+                            Archivo: {{ nombreArchivos.eps }}
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Foto -->
+                    <div class="border border-gray-300 rounded-lg p-4">
+                        <label class="block text-gray-700 font-medium mb-2" for="fotoPdf">Foto (PDF) *</label>
+                        <input type="file" accept=".pdf" (change)="onFileChange($event, 'fotoPdf')" class="w-full">
+                        @if(nombreArchivos.foto) {
+                        <p class="text-sm text-green-600 mt-1">
+                            Archivo: {{ nombreArchivos.foto }}
+                        </p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aceptaciones -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-4 text-gray-700">Términos y Condiciones</h2>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <mat-checkbox formControlName="aceptaHabeasData" color="primary">
+                            Acepto la Política de Habeas Data
+                        </mat-checkbox>
+                        <button mat-button color="primary" type="button" (click)="abrirModal('habeas')">
+                            Leer más
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <mat-checkbox formControlName="aceptaTerminos" color="primary">
+                            Acepto los Términos y Condiciones del Club
+                        </mat-checkbox>
+                        <button mat-button color="primary" type="button" (click)="abrirModal('terminos')">
+                            Leer más
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Enviar -->
+            <div class="flex justify-center">
+                <button mat-raised-button color="primary" type="submit" [disabled]="formularioForm.invalid || loading"
+                    class="w-full md:w-auto px-8 py-2">
+                    Guardar Formulario
+                </button>
+            </div>
+        </form>
+        }
+
+        <!-- Modal Habeas Data -->
+        @if(mostrarModalHabeas) {
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <mat-card class="max-w-md w-full mx-4 p-6">
+                <h2 class="text-xl font-bold mb-4 text-blue-800">Política de Habeas Data</h2>
+                <div class="mb-4 max-h-96 overflow-y-auto">
+                    <p class="mb-2">En cumplimiento de la Ley 1581 de 2012, el CLUB DEPORTIVO informa:</p>
+                    <ul class="list-disc pl-5 mb-3">
+                        <li>Sus datos serán usados para fines deportivos y administrativos</li>
+                        <li>La información será tratada con confidencialidad</li>
+                        <li>Usted puede acceder, corregir o eliminar sus datos</li>
+                        <li>Puede revocar esta autorización en cualquier momento</li>
+                    </ul>
+                    <p class="text-sm text-gray-600">Al aceptar, autoriza el tratamiento de sus datos personales.</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button mat-button (click)="cerrarModal('habeas')">Cancelar</button>
+                    <button mat-raised-button color="primary" (click)="aceptarModal('habeas')">Aceptar</button>
+                </div>
+            </mat-card>
+        </div>
+        }
+        <!-- Modal Términos -->
+        @if(mostrarModalTerminos) {
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <mat-card class="max-w-md w-full mx-4 p-6">
+                <h2 class="text-xl font-bold mb-4 text-blue-800">Términos y Condiciones</h2>
+                <div class="mb-4 max-h-96 overflow-y-auto">
+                    <ul class="list-disc pl-5 mb-3">
+                        <li>Cumplir con todas las normas del club</li>
+                        <li>Comportamiento respetuoso con todos los miembros</li>
+                        <li>Asistencia puntual a entrenamientos</li>
+                        <li>Uso adecuado de instalaciones y equipos</li>
+                        <li>Autorización de uso de imagen para fines institucionales</li>
+                    </ul>
+                    <p class="text-sm text-gray-600">El incumplimiento puede generar cancelación de la membresía.</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button mat-button (click)="cerrarModal('terminos')">Cancelar</button>
+                    <button mat-raised-button color="primary" (click)="aceptarModal('terminos')">Aceptar</button>
+                </div>
+            </mat-card>
+        </div>
+        }
+    </div>
+</div>

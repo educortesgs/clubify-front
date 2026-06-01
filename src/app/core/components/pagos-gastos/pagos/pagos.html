@@ -1,0 +1,501 @@
+<div class="flex flex-col gap-5">
+
+  <!-- Cabecera -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-base font-black text-app">Pagos</h2>
+      <p class="text-xs font-medium text-app-2">Historial de pagos registrados</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" mat-stroked-button class="btn-responsive" (click)="irConceptosPago()">
+        <mat-icon>sell</mat-icon>
+        <span class="hidden sm:inline ml-1">Conceptos</span>
+      </button>
+      <button type="button" mat-raised-button color="primary" class="btn-responsive" (click)="abrirNuevo()">
+        <mat-icon>add</mat-icon>
+        <span class="hidden sm:inline ml-1">Registrar pago</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <form [formGroup]="filtrosForm"
+    class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3 card-glow-hero">
+
+    <!-- Fila 1: busqueda + botón filtros (mobile) · busqueda + sede (desktop) -->
+    <div class="flex gap-2 sm:grid sm:grid-cols-[3fr_2fr] items-center">
+
+      <!-- Busqueda — visible en cualquier tamaño -->
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Nombre o documento</mat-label>
+        <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+        <input matInput formControlName="busqueda" placeholder="Buscar deportista..." />
+      </mat-form-field>
+
+      <!-- Botón filtros — solo mobile, al lado del input -->
+      <button type="button" mat-stroked-button class="flex-shrink-0 btn-mobile-only" (click)="abrirFiltros()">
+        <mat-icon class="icon-md">tune</mat-icon>
+        Filtros
+      </button>
+
+      <!-- Sede — solo desktop, ocupa el 40% restante -->
+      <mat-form-field class="field-compact w-full desktop-only">
+        <mat-label>Sede</mat-label>
+        <mat-icon matPrefix class="icon-prefix">apartment</mat-icon>
+        <mat-select formControlName="sedeId">
+          <mat-option [value]="null">Todas</mat-option>
+          @for (s of sedes(); track s.id) {
+          <mat-option [value]="s.id">{{ s.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+    </div>
+
+    <!-- Fila 2: mes + año + limpiar — solo desktop -->
+    <div class="hidden sm:flex items-center gap-3">
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Mes</mat-label>
+        <mat-icon matPrefix class="icon-prefix">calendar_month</mat-icon>
+        <mat-select formControlName="mes">
+          @for (m of meses; track m.value) {
+            <mat-option [value]="m.value">{{ m.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="field-compact flex-1">
+        <mat-label>Año</mat-label>
+        <mat-icon matPrefix class="icon-prefix">event</mat-icon>
+        <mat-select formControlName="anio">
+          @for (a of anios; track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button type="button" mat-stroked-button class="flex-shrink-0"
+              (click)="limpiar()">
+        <mat-icon class="icon-md">close</mat-icon>
+        Limpiar
+      </button>
+    </div>
+
+    <!-- Total del periodo — visible en cualquier tamaño, al final del bloque -->
+    @if (pagos().length > 0) {
+    <div class="flex items-center gap-1.5 pt-1">
+      <mat-icon class="icon-sm text-app-3">trending_up</mat-icon>
+      <span class="text-xs font-semibold text-app-2">
+        Total periodo:
+        <span class="font-black text-emerald-400 ml-1">{{ totalPeriodo() | currency:'$':'symbol':'1.0-0' }}</span>
+      </span>
+    </div>
+    }
+
+  </form>
+
+  <!-- Estado: loading -->
+  @if (loading()) {
+  <div class="flex flex-col items-center justify-center py-20 gap-3">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p class="text-xs font-semibold text-app-2">Cargando pagos...</p>
+  </div>
+
+  <!-- Estado: vacío -->
+  } @else if (pagos().length === 0) {
+  <div class="flex flex-col items-center justify-center py-20 gap-4">
+    <div class="w-20 h-20 rounded-3xl bg-surface flex items-center justify-center border border-app">
+      <mat-icon class="text-app-3 icon-3xl">receipt_long</mat-icon>
+    </div>
+    <div class="text-center">
+      <p class="text-base font-black text-app mb-1">Sin pagos</p>
+      <p class="text-sm text-app-2">No hay pagos registrados para los filtros seleccionados</p>
+    </div>
+    <button mat-stroked-button (click)="abrirNuevo()">Registrar pago</button>
+  </div>
+
+  } @else {
+
+  <!-- ── TABLA DESKTOP ──────────────────────────────────────────── -->
+  <div class="hidden sm:block bg-surface-2 border border-app rounded-2xl card-glow-hero overflow-hidden">
+    <div class="overflow-x-auto">
+      <table mat-table [dataSource]="pagos()" class="w-full">
+
+        <ng-container matColumnDef="deportista">
+          <th mat-header-cell *matHeaderCellDef>Deportista</th>
+          <td mat-cell *matCellDef="let p">
+            <div class="flex items-center gap-3 py-2">
+              @if (p.concepto.esExterno) {
+              <div
+                class="w-9 h-9 rounded-full bg-surface-3 flex items-center justify-center flex-shrink-0 border border-app">
+                <mat-icon class="icon-sm text-app-3">business</mat-icon>
+              </div>
+              <span class="text-sm font-semibold text-app-2 italic">Externo</span>
+              } @else {
+              <div
+                class="w-9 h-9 rounded-full bg-gradient-theme flex items-center justify-center text-white text-xs font-black flex-shrink-0">
+                {{ initials(p.deportista?.nombres, p.deportista?.apellidos) }}
+              </div>
+              <span class="text-sm font-semibold text-app">{{ p.deportista?.nombres }} {{ p.deportista?.apellidos
+                }}</span>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="concepto">
+          <th mat-header-cell *matHeaderCellDef>Concepto</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="text-sm font-medium text-app-2">{{ p.concepto.nombre }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="periodo">
+          <th mat-header-cell *matHeaderCellDef>Período</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="text-sm font-medium text-app-2">{{ periodoLabel(p) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="monto">
+          <th mat-header-cell *matHeaderCellDef>Monto</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="text-sm font-extrabold text-app">{{ p.valorPagado | currency:'$':'symbol':'1.0-0' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
+              [class]="estadoConfig(p.estado).cls">
+              <mat-icon class="icon-sm">{{ estadoConfig(p.estado).icon }}</mat-icon>
+              {{ estadoConfig(p.estado).label }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="text-sm font-medium text-app-2">{{ p.fechaPago }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-icon-button [matMenuTriggerFor]="menuD" (click)="$event.stopPropagation()">
+              <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+            </button>
+            <mat-menu #menuD="matMenu" class="app-menu">
+              <button mat-menu-item (click)="abrirEditar(p)">
+                <mat-icon class="text-theme-light">edit</mat-icon>Editar
+              </button>
+              <button mat-menu-item (click)="eliminar(p)">
+                <mat-icon class="text-red-400">delete</mat-icon>Eliminar
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── CARDS MOBILE ───────────────────────────────────────────── -->
+  <div class="sm:hidden flex flex-col gap-3">
+    @for (p of pagos(); track p.id) {
+    <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3 card-glow-corner">
+
+      <!-- Deportista + estado -->
+      <div class="flex items-center gap-3">
+        @if (p.concepto.esExterno) {
+        <div class="w-9 h-9 rounded-full bg-surface-3 flex items-center justify-center flex-shrink-0 border border-app">
+          <mat-icon class="icon-sm text-app-3">business</mat-icon>
+        </div>
+        } @else {
+        <div
+          class="w-9 h-9 rounded-full bg-gradient-theme flex items-center justify-center text-white text-xs font-black flex-shrink-0">
+          {{ initials(p.deportista?.nombres, p.deportista?.apellidos) }}
+        </div>
+        }
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-bold text-app leading-tight truncate">
+            {{ p.concepto.esExterno ? 'Externo' : ((p.deportista?.nombres ?? '') + ' ' + (p.deportista?.apellidos ??
+            '')) }}
+          </p>
+          <p class="text-xs font-medium text-app-3 leading-tight">{{ p.concepto.nombre }} · {{ periodoLabel(p) }}</p>
+        </div>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black flex-shrink-0"
+          [class]="estadoConfig(p.estado).cls">
+          {{ estadoConfig(p.estado).label }}
+        </span>
+      </div>
+
+      <!-- Monto + fecha + acciones -->
+      <div class="flex items-end justify-between gap-2 pt-2.5 border-t border-app">
+        <div>
+          <p class="text-lg font-extrabold text-app leading-tight">{{ p.valorPagado | currency:'$':'symbol':'1.0-0' }}
+          </p>
+          <p class="text-[10px] font-medium text-app-3">{{ p.fechaPago }}</p>
+        </div>
+        <button mat-icon-button [matMenuTriggerFor]="menuM" (click)="$event.stopPropagation()">
+          <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+        </button>
+        <mat-menu #menuM="matMenu" class="app-menu">
+          <button mat-menu-item [disabled]="p.estado === 'anulado'" (click)="abrirEditar(p)">
+            <mat-icon class="text-theme-light">edit</mat-icon>Editar
+          </button>
+          <button mat-menu-item [disabled]="p.estado === 'anulado'" (click)="eliminar(p)">
+            <mat-icon class="text-red-400">block</mat-icon>Anular
+          </button>
+        </mat-menu>
+      </div>
+
+    </div>
+    }
+  </div>
+
+  }
+
+</div>
+
+<!-- ── MODAL CREAR / EDITAR ──────────────────────────────────────── -->
+<ng-template #dialogTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-theme/15 flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-theme-light">payments</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">
+            {{ editando() ? 'Editar pago' : 'Registrar pago' }}
+          </h2>
+          <p class="text-xs text-app-2">
+            {{ editando() ? editando()!.concepto.nombre : 'Completa los datos del pago' }}
+          </p>
+        </div>
+      </div>
+      <button
+        class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+        (click)="cerrarModal()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="pagoForm" (ngSubmit)="guardar()" class="px-6 py-5 flex flex-col gap-4 overflow-y-auto"
+      style="max-height: calc(90vh - 130px)">
+
+      <!-- Info read-only en edición -->
+      @if (editando()) {
+      <div class="bg-surface rounded-xl p-3.5 flex flex-col gap-2 border border-app">
+        <div class="flex items-center gap-1.5">
+          <mat-icon class="icon-sm text-app-3">info</mat-icon>
+          <span class="text-xs font-semibold text-app-3">Solo puedes modificar los campos de transacción</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 mt-0.5">
+          <div>
+            <p class="text-[10px] text-app-3">Concepto</p>
+            <p class="text-xs font-bold text-app">{{ editando()!.concepto.nombre }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-app-3">Sede</p>
+            <p class="text-xs font-bold text-app">{{ editando()!.sede.nombre }}</p>
+          </div>
+          @if (!editando()!.concepto.esExterno) {
+          <div class="col-span-2">
+            <p class="text-[10px] text-app-3">Deportista</p>
+            <p class="text-xs font-bold text-app">{{ editando()!.deportista?.nombres }} {{
+              editando()!.deportista?.apellidos }}</p>
+          </div>
+          }
+          @if (editando()!.mesCorresponde) {
+          <div>
+            <p class="text-[10px] text-app-3">Período</p>
+            <p class="text-xs font-bold text-app">{{ periodoLabel(editando()!) }}</p>
+          </div>
+          }
+        </div>
+      </div>
+      }
+
+      <!-- ── Campos solo en creación ───────────────────────────────── -->
+      @if (!editando()) {
+
+      <!-- Concepto — ancho completo -->
+      <mat-form-field class="w-full">
+        <mat-label>Concepto de pago</mat-label>
+        <mat-icon matPrefix class="icon-prefix">sell</mat-icon>
+        <mat-select formControlName="conceptoId">
+          @for (c of conceptosPago(); track c.id) {
+          <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (pagoForm.get('conceptoId')?.hasError('required') && pagoForm.get('conceptoId')?.touched) {
+        <mat-error>Obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Sede — solo para conceptos externos (en internos se auto-detecta del deportista) -->
+      @if (esExterno()) {
+      <mat-form-field class="w-full">
+        <mat-label>Sede</mat-label>
+        <mat-icon matPrefix class="icon-prefix">apartment</mat-icon>
+        <mat-select formControlName="sedeId">
+          @for (s of sedes(); track s.id) {
+          <mat-option [value]="s.id">{{ s.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (pagoForm.get('sedeId')?.hasError('required') && pagoForm.get('sedeId')?.touched) {
+        <mat-error>Obligatorio</mat-error>
+        }
+      </mat-form-field>
+      }
+
+      <!-- Deportista — solo para conceptos internos -->
+      @if (!esExterno()) {
+      <mat-form-field class="w-full">
+        <mat-label>Deportista</mat-label>
+        <mat-icon matPrefix class="icon-prefix">person</mat-icon>
+        <input matInput [formControl]="deportistaBusqCtrl" [matAutocomplete]="autoDeportista"
+          placeholder="Buscar por nombre o documento..." />
+        <mat-autocomplete #autoDeportista="matAutocomplete" [displayWith]="displayDeportista"
+          (optionSelected)="onDeportistaSelected($event)">
+          @for (d of deportistasFiltered(); track d.id) {
+          <mat-option [value]="d">
+            <span class="font-semibold">{{ d.nombres }} {{ d.apellidos }}</span>
+            <span class="text-app-3 text-xs ml-2">{{ d.documentoNumero }}</span>
+          </mat-option>
+          }
+          @if (deportistasFiltered().length === 0 && deportistaBusqCtrl.value && (deportistaBusqCtrl.value + '').length
+          >= 2) {
+          <mat-option disabled>Sin resultados</mat-option>
+          }
+        </mat-autocomplete>
+        @if (pagoForm.get('deportistaId')?.hasError('required') && pagoForm.get('deportistaId')?.touched) {
+        <mat-error>Debes seleccionar un deportista</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Sede detectada automáticamente del deportista -->
+      @if (sedeDetectada()) {
+      <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-surface border border-app">
+        <mat-icon class="icon-sm text-app-3 flex-shrink-0">apartment</mat-icon>
+        <span class="text-sm font-bold text-app">{{ sedeDetectada() }}</span>
+        <span class="text-xs text-app-3 ml-auto">Sede asignada automáticamente</span>
+      </div>
+      }
+      }
+
+      <!-- Mes / Año de mensualidad — solo si el concepto es mensualidad -->
+      @if (esMensualidad()) {
+      <div class="grid grid-cols-2 gap-4">
+        <mat-form-field class="w-full">
+          <mat-label>Mes que corresponde</mat-label>
+          <mat-icon matPrefix class="icon-prefix">calendar_month</mat-icon>
+          <mat-select formControlName="mesCorresponde">
+            @for (m of meses; track m.value) {
+            <mat-option [value]="m.value">{{ m.label }}</mat-option>
+            }
+          </mat-select>
+          @if (pagoForm.get('mesCorresponde')?.hasError('required') && pagoForm.get('mesCorresponde')?.touched) {
+          <mat-error>Obligatorio</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="w-full">
+          <mat-label>Año que corresponde</mat-label>
+          <mat-icon matPrefix class="icon-prefix">event</mat-icon>
+          <mat-select formControlName="anioCorresponde">
+            @for (a of anios; track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+            }
+          </mat-select>
+          @if (pagoForm.get('anioCorresponde')?.hasError('required') && pagoForm.get('anioCorresponde')?.touched) {
+          <mat-error>Obligatorio</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      }
+      }
+
+      <!-- Fecha + Valor -->
+      <div class="grid grid-cols-2 gap-4">
+        <mat-form-field class="w-full">
+          <mat-label>Fecha de pago</mat-label>
+          <mat-icon matPrefix class="icon-prefix">calendar_today</mat-icon>
+          <input matInput type="date" formControlName="fechaPago" />
+          @if (pagoForm.get('fechaPago')?.hasError('required') && pagoForm.get('fechaPago')?.touched) {
+          <mat-error>La fecha es obligatoria</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Valor pagado</mat-label>
+          <mat-icon matPrefix class="icon-prefix">attach_money</mat-icon>
+          <input matInput milesInput formControlName="valorPagado" inputmode="numeric" placeholder="Ej: 60.000" />
+          @if (pagoForm.get('valorPagado')?.hasError('required') && pagoForm.get('valorPagado')?.touched) {
+          <mat-error>El valor es obligatorio</mat-error>
+          }
+          @if (pagoForm.get('valorPagado')?.hasError('min') && pagoForm.get('valorPagado')?.touched) {
+          <mat-error>El valor debe ser mayor a 0</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Método de pago + Referencia -->
+      <div class="grid grid-cols-2 gap-4">
+        <mat-form-field class="w-full">
+          <mat-label>Método de pago</mat-label>
+          <mat-icon matPrefix class="icon-prefix">credit_card</mat-icon>
+          <mat-select formControlName="metodoPago">
+            @for (m of metodosPago; track m) {
+            <mat-option [value]="m">{{ m }}</mat-option>
+            }
+          </mat-select>
+          @if (pagoForm.get('metodoPago')?.hasError('required') && pagoForm.get('metodoPago')?.touched) {
+          <mat-error>Obligatorio</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Referencia / comprobante</mat-label>
+          <mat-icon matPrefix class="icon-prefix">tag</mat-icon>
+          <input matInput formControlName="referencia" placeholder="Ej: REF-001" />
+          <mat-hint>Opcional</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Observación -->
+      <mat-form-field class="w-full">
+        <mat-label>Observación</mat-label>
+        <mat-icon matPrefix class="icon-prefix">notes</mat-icon>
+        <textarea matInput formControlName="observacion" rows="2" placeholder="Notas adicionales..."></textarea>
+        <mat-hint>Opcional</mat-hint>
+      </mat-form-field>
+
+      <!-- Acciones -->
+      <div class="flex gap-3 pt-4 border-t border-app mt-2">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarModal()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="flex-1"
+          [disabled]="pagoForm.invalid || guardando()">
+          <span class="flex items-center justify-center gap-2">
+            @if (guardando()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">save</mat-icon> }
+            Guardar
+          </span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</ng-template>

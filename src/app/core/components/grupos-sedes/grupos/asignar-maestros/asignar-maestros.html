@@ -1,0 +1,99 @@
+<div class="bg-surface-2 border border-app rounded-3xl shadow-app card-glow-hero overflow-hidden flex flex-col">
+
+  <!-- ── HEADER ────────────────────────────────────────────── -->
+  <div class="flex items-center justify-between px-5 pt-5 pb-4 border-b border-app flex-shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-violet-500/15 flex items-center justify-center flex-shrink-0">
+        <mat-icon class="icon-sm text-violet-400">school</mat-icon>
+      </div>
+      <div>
+        <h2 class="text-sm font-black text-app leading-tight">Profesores</h2>
+        <p class="text-xs text-app-2">{{ data.grupoNombre }}</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      @if (totalSeleccionados() > 0) {
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-violet-500/15 text-violet-400">
+          {{ totalSeleccionados() }}
+        </span>
+      }
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+              (click)="cerrar()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── BUSCADOR ────────────────────────────────────────────── -->
+  <div class="px-5 py-3 border-b border-app flex-shrink-0">
+    <mat-form-field class="field-compact w-full">
+      <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+      <input matInput placeholder="Buscar por nombre o email..."
+             [value]="busqueda()"
+             (input)="busqueda.set($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+
+  <!-- ── LOADING ─────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+      <mat-spinner diameter="32" />
+    </div>
+  }
+
+  <!-- ── LISTA ───────────────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="flex-1 overflow-y-auto min-h-0">
+
+      @if (filtrados().length === 0) {
+        <div class="flex flex-col items-center justify-center py-12 gap-2 text-app-3">
+          <mat-icon class="icon-2xl">search_off</mat-icon>
+          <p class="text-sm font-medium">Sin resultados</p>
+        </div>
+      }
+
+      @for (item of filtrados(); track item.id) {
+        <div class="flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors border-b border-app/40 last:border-0"
+             [class]="seleccionados().has(item.id) ? 'bg-violet-500/5 hover:bg-violet-500/8' : 'hover:bg-surface-3'"
+             (click)="toggleItem(item.id, !seleccionados().has(item.id))">
+
+          <mat-checkbox
+            [checked]="seleccionados().has(item.id)"
+            (change)="toggleItem(item.id, $event.checked)"
+            (click)="$event.stopPropagation()" />
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-app leading-tight">
+                {{ item.apellidos }}, {{ item.nombres }}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-surface-3 text-app-3 border border-app flex-shrink-0">
+                {{ item.rolNombre }}
+              </span>
+            </div>
+            <p class="text-xs text-app-3 mt-0.5">{{ item.email }}</p>
+          </div>
+
+        </div>
+      }
+
+    </div>
+  }
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <div class="px-5 py-4 border-t border-app flex gap-3 flex-shrink-0">
+    <button mat-stroked-button class="flex-1" (click)="cerrar()">Cancelar</button>
+    <button mat-raised-button color="primary" class="flex-1"
+            [disabled]="saving()" (click)="guardar()">
+      <span class="flex items-center justify-center gap-2">
+        @if (saving()) {
+          <mat-spinner diameter="16" class="btn-spinner" />
+        } @else {
+          <mat-icon class="icon-sm">save</mat-icon>
+        }
+        Guardar
+      </span>
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,325 @@
+<div class="bg-surface-2 border border-app rounded-3xl shadow-app card-glow-hero overflow-hidden flex flex-col max-h-[90vh]">
+
+  <!-- ── HEADER ────────────────────────────────────────────── -->
+  <div class="flex items-start justify-between px-6 pt-6 pb-4 border-b border-app">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-theme flex items-center justify-center flex-shrink-0">
+        <mat-icon class="text-white icon-xl">{{ isEditMode() ? 'edit' : 'person_add' }}</mat-icon>
+      </div>
+      <div>
+        <h2 class="text-lg font-black text-app leading-tight">
+          {{ isEditMode() ? 'Editar deportista' : 'Nuevo deportista' }}
+        </h2>
+        <p class="text-xs font-medium text-app-2">Completa la información en los 3 pasos</p>
+      </div>
+    </div>
+    <button
+      class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+      (click)="cancelar()">
+      <mat-icon class="icon-md">close</mat-icon>
+    </button>
+  </div>
+
+  <!-- ── LOADING ──────────────────────────────────────────────── -->
+  @if (loading()) {
+  <div class="flex flex-col items-center justify-center py-16 gap-4">
+    <mat-spinner diameter="40" />
+    <p class="text-sm font-medium text-app-2">Cargando información...</p>
+  </div>
+  }
+
+  <!-- ── STEPPER ────────────────────────────────────────────── -->
+  @if (!loading()) {
+  <div class="flex-1 min-h-0 overflow-hidden flex flex-col">
+  <mat-stepper [linear]="true" #stepper class="crear-deportista-stepper">
+
+    <!-- ─── PASO 1: INFORMACIÓN PERSONAL ─────────────────── -->
+    <mat-step [stepControl]="personalForm">
+      <ng-template matStepLabel>
+        <span class="flex items-center gap-1.5">
+          <mat-icon class="icon-sm">person</mat-icon>
+          <span class="hidden sm:inline">Personal</span>
+        </span>
+      </ng-template>
+
+      <form [formGroup]="personalForm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 py-5">
+
+          <mat-form-field class="w-full">
+            <mat-label>Nombres</mat-label>
+            <input matInput formControlName="nombres" autocomplete="off" />
+            @if (personalForm.get('nombres')?.invalid && personalForm.get('nombres')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Apellidos</mat-label>
+            <input matInput formControlName="apellidos" autocomplete="off" />
+            @if (personalForm.get('apellidos')?.invalid && personalForm.get('apellidos')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Tipo de documento</mat-label>
+            <mat-select formControlName="tipoDocumentoId">
+              @for (tipo of TIPOS_DOC(); track tipo.id) {
+              <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (personalForm.get('tipoDocumentoId')?.invalid && personalForm.get('tipoDocumentoId')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Número de documento</mat-label>
+            <input matInput formControlName="documentoNumero" autocomplete="off" type="number" />
+            @if (personalForm.get('documentoNumero')?.invalid && personalForm.get('documentoNumero')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Fecha de nacimiento</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="fechaNacimiento" readonly />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+            @if (personalForm.get('fechaNacimiento')?.invalid && personalForm.get('fechaNacimiento')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Teléfono</mat-label>
+            <input matInput formControlName="telefono" type="number" inputmode="tel" autocomplete="off" />
+            @if (personalForm.get('telefono')?.invalid && personalForm.get('telefono')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Sede</mat-label>
+            <mat-select formControlName="sedeId">
+              @for (sede of data.sedes; track sede.id) {
+              <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (personalForm.get('sedeId')?.invalid && personalForm.get('sedeId')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Grupo</mat-label>
+            <mat-select formControlName="grupoId">
+              @for (grupo of grupos(); track grupo.id) {
+              <mat-option [value]="grupo.id">{{ grupo.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (loadingGrupos()) {
+            <mat-hint>Cargando grupos...</mat-hint>
+            } @else if (!personalForm.get('sedeId')?.value) {
+            <mat-hint>Selecciona primero una sede</mat-hint>
+            }
+            @if (personalForm.get('grupoId')?.invalid && personalForm.get('grupoId')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Género</mat-label>
+            <mat-select formControlName="generoId">
+              @for (g of GENEROS(); track g.id) {
+              <mat-option [value]="g.id">{{ g.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (personalForm.get('generoId')?.invalid && personalForm.get('generoId')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Tipo de mensualidad</mat-label>
+            <mat-select formControlName="tipoMensualidadId">
+              @for (plan of MENSUALIDADES(); track plan.id) {
+              <mat-option [value]="plan.id">{{ plan.nombre }}</mat-option>
+              }
+            </mat-select>
+            @if (MENSUALIDADES().length === 0) {
+            <mat-hint>Sin tipos configurados</mat-hint>
+            }
+          </mat-form-field>
+
+        </div>
+      </form>
+
+      <div class="px-6 py-4 border-t border-app flex gap-3">
+        <button mat-stroked-button class="flex-1" (click)="cancelar()">Cancelar</button>
+        <button mat-raised-button color="primary" class="flex-1" matStepperNext [disabled]="personalForm.invalid">
+          Siguiente
+        </button>
+      </div>
+    </mat-step>
+
+    <!-- ─── PASO 2: INFORMACIÓN MÉDICA ────────────────────── -->
+    <mat-step [optional]="true">
+      <ng-template matStepLabel>
+        <span class="flex items-center gap-1.5">
+          <mat-icon class="icon-sm">medical_services</mat-icon>
+          <span class="hidden sm:inline">Salud</span>
+        </span>
+      </ng-template>
+
+      <div class="px-6 pt-5 pb-3">
+        <div class="flex items-center gap-2 p-3 rounded-xl bg-surface-3 border border-app">
+          <mat-checkbox [checked]="skipMedical()" (change)="toggleSkipMedical($event.checked)">
+            Omitir información médica
+          </mat-checkbox>
+          <mat-icon class="icon-sm text-app-3"
+            matTooltip="Puedes completar esta sección más adelante editando el deportista">
+            info
+          </mat-icon>
+        </div>
+      </div>
+
+      @if (!skipMedical()) {
+      <form [formGroup]="saludForm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-5">
+
+          <mat-form-field class="w-full">
+            <mat-label>Tipo de sangre</mat-label>
+            <mat-select formControlName="tipoSangreId">
+              @for (s of SANGRE(); track s.id) {
+              <mat-option [value]="s.id">{{ s.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>EPS</mat-label>
+            <mat-icon matPrefix class="icon-prefix">health_and_safety</mat-icon>
+            <input matInput formControlName="eps" placeholder="Ej: Sura, Sanitas, Nueva EPS..." autocomplete="off" />
+          </mat-form-field>
+
+          <mat-form-field class="w-full sm:col-span-2">
+            <mat-label>Condición médica</mat-label>
+            <input matInput formControlName="condicionMedica" placeholder="Ej: Asma, Ninguna" />
+          </mat-form-field>
+
+        </div>
+      </form>
+      } @else {
+      <div class="flex flex-col items-center gap-2 py-8 text-app-3">
+        <mat-icon class="icon-3xl">medical_services</mat-icon>
+        <p class="text-sm font-medium">Información médica omitida</p>
+      </div>
+      }
+
+      <div class="px-6 py-4 border-t border-app flex gap-3">
+        <button mat-stroked-button class="flex-1" matStepperPrevious>Anterior</button>
+        <button mat-raised-button color="primary" class="flex-1" matStepperNext>Siguiente</button>
+      </div>
+    </mat-step>
+
+    <!-- ─── PASO 3: ACUDIENTE ──────────────────────────────── -->
+    <mat-step [optional]="true">
+      <ng-template matStepLabel>
+        <span class="flex items-center gap-1.5">
+          <mat-icon class="icon-sm">supervisor_account</mat-icon>
+          <span class="hidden sm:inline">Acudiente</span>
+        </span>
+      </ng-template>
+
+      <div class="px-6 pt-5 pb-3">
+        <div class="flex items-center gap-2 p-3 rounded-xl bg-surface-3 border border-app">
+          <mat-checkbox [checked]="skipAcudiente()" (change)="toggleSkipAcudiente($event.checked)">
+            Omitir información del acudiente
+          </mat-checkbox>
+          <mat-icon class="icon-sm text-app-3"
+            matTooltip="Puedes completar esta sección más adelante editando el deportista">
+            info
+          </mat-icon>
+        </div>
+      </div>
+
+      @if (!skipAcudiente()) {
+      <form [formGroup]="acudienteForm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-5">
+
+          <mat-form-field class="w-full">
+            <mat-label>Nombres</mat-label>
+            <input matInput formControlName="nombres" autocomplete="off" />
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Apellidos</mat-label>
+            <input matInput formControlName="apellidos" autocomplete="off" />
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Tipo de documento</mat-label>
+            <mat-select formControlName="tipoDocumentoId">
+              @for (tipo of TIPOS_DOC(); track tipo.id) {
+              <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Número de documento</mat-label>
+            <input matInput formControlName="documentoNumero" autocomplete="off" type="number" />
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="number" formControlName="telefono" inputmode="tel" autocomplete="off" />
+          </mat-form-field>
+
+          <mat-form-field class="w-full">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" inputmode="email" autocomplete="off" />
+            @if (acudienteForm.get('email')?.hasError('email') && acudienteForm.get('email')?.touched) {
+            <mat-error>Email inválido</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="w-full sm:col-span-2">
+            <mat-label>Parentesco</mat-label>
+            <mat-select formControlName="parentescoId">
+              @for (p of PARENTESCO(); track p.id) {
+              <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+        </div>
+      </form>
+      } @else {
+      <div class="flex flex-col items-center gap-2 py-8 text-app-3">
+        <mat-icon class="icon-3xl">supervisor_account</mat-icon>
+        <p class="text-sm font-medium">Información del acudiente omitida</p>
+      </div>
+      }
+
+      <div class="px-6 py-4 border-t border-app flex gap-3">
+        <button mat-stroked-button class="flex-1" matStepperPrevious>Anterior</button>
+        <button mat-raised-button color="primary" class="flex-1" [disabled]="saving()" (click)="guardar()">
+          <span class="flex items-center justify-center gap-2">
+            @if (saving()) {
+            <mat-spinner diameter="16" class="btn-spinner" />
+            } @else {
+            <mat-icon class="icon-sm">save</mat-icon>
+            }
+            Guardar
+          </span>
+        </button>
+      </div>
+    </mat-step>
+
+  </mat-stepper>
+  </div>
+  } <!-- end @if (!loading()) -->
+
+</div>

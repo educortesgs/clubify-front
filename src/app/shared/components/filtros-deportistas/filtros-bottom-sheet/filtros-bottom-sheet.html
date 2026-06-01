@@ -1,0 +1,91 @@
+<div class="flex flex-col gap-5 pb-safe">
+
+  <!-- Handle + título -->
+  <div class="flex flex-col items-center gap-4">
+    <div class="w-10 h-1 rounded-full bg-surface-3 mt-1"></div>
+    <div class="flex items-center justify-between w-full">
+      <h3 class="text-base font-black text-app">Filtros</h3>
+      <button
+        class="w-8 h-8 rounded-full bg-surface-2 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+        (click)="cerrar()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="data.form" class="flex flex-col gap-4">
+
+    <!-- Nombre o documento -->
+    <mat-form-field class="field-compact w-full">
+      <mat-label>Nombre o documento</mat-label>
+      <mat-icon matPrefix class="icon-prefix">search</mat-icon>
+      <input matInput formControlName="busqueda" placeholder="Buscar...">
+    </mat-form-field>
+
+    <!-- Sede -->
+    <mat-form-field class="field-compact w-full">
+      <mat-label>Sede</mat-label>
+      <mat-select formControlName="sedeId">
+        <mat-option [value]="null">Todas las sedes</mat-option>
+        @for (sede of data.sedes; track sede.id) {
+          <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Grupo -->
+    <mat-form-field class="field-compact w-full">
+      <mat-label>Grupo</mat-label>
+      <mat-select formControlName="grupoId">
+        <mat-option [value]="null">Todos los grupos</mat-option>
+        @for (grupo of data.grupos(); track grupo.id) {
+          <mat-option [value]="grupo.id">{{ grupo.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (data.loadingGrupos()) {
+        <mat-hint>Cargando grupos...</mat-hint>
+      } @else if (!data.form.get('sedeId')?.value) {
+        <mat-hint>Selecciona una sede</mat-hint>
+      }
+    </mat-form-field>
+
+    <!-- Estado -->
+    <div>
+      <p class="text-xs font-bold text-app-3 uppercase tracking-wide mb-2">Estado</p>
+      <div class="flex items-center gap-1 bg-surface-2 rounded-xl p-1">
+        @for (estado of data.estados; track estado.value) {
+          <button type="button"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5"
+                  [class]="data.form.get('estadoFiltro')?.value === estado.value
+                    ? 'bg-gradient-theme text-white shadow-app'
+                    : 'bg-transparent text-app-2 hover:text-app hover:bg-surface-3'"
+                  (click)="setEstado(estado.value)">
+            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [class]="estado.value === 'activos'
+                    ? 'bg-emerald-400'
+                    : estado.value === 'inactivos'
+                      ? 'bg-red-400'
+                      : 'bg-white/50'">
+            </span>
+            {{ estado.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Acciones -->
+  <div class="flex gap-3 pt-2">
+    <button type="button" mat-stroked-button class="flex-1" (click)="limpiar()">
+      <mat-icon class="icon-md">clear</mat-icon>
+      Limpiar
+    </button>
+    <button type="button" mat-raised-button color="primary" class="flex-1" (click)="cerrar()">
+      <mat-icon class="icon-md">check</mat-icon>
+      Listo
+    </button>
+  </div>
+
+</div>

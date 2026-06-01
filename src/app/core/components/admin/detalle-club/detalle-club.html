@@ -1,0 +1,398 @@
+<div class="min-h-screen app-depth-bg text-app font-sans">
+
+  <!-- ── CABECERA ────────────────────────────────────────────── -->
+  <header class="sticky top-0 z-30 nav-fixed border-b border-app backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+      <button mat-icon-button (click)="volver()">
+        <mat-icon class="icon-lg text-app-2">arrow_back</mat-icon>
+      </button>
+      <div>
+        <p class="text-sm font-black text-app leading-tight">Detalle del club</p>
+        <p class="text-[11px] text-app-2 leading-tight">Super administración</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-4 py-6">
+
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-20 gap-3">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="text-xs font-semibold text-app-2">Cargando club...</p>
+      </div>
+
+    } @else if (club(); as c) {
+      <div class="flex flex-col gap-5">
+
+        <!-- ── HERO ─────────────────────────────────────────── -->
+        <div class="bg-surface-2 border border-app rounded-3xl p-6 card-glow-hero">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-theme flex items-center justify-center flex-shrink-0">
+              @if (c.logoUrl) {
+                <img [src]="c.logoUrl" [alt]="c.nombre" class="w-full h-full object-cover rounded-2xl">
+              } @else {
+                <mat-icon class="icon-2xl text-white">domain</mat-icon>
+              }
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-xl font-black text-app">{{ c.nombre }}</h1>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                      [class]="c.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+                  <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" [class]="c.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+                  {{ c.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+              <p class="text-sm text-app-2 mt-0.5 capitalize">{{ c.deporte }} · {{ c.ciudad }}, {{ c.departamento }}</p>
+              <p class="text-xs text-app-3 mt-0.5">Registrado el {{ c.fechaRegistro | date:'longDate' }}</p>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+              <button mat-stroked-button (click)="abrirEditar()">
+                <mat-icon class="icon-md">edit</mat-icon>
+                <span class="ml-1">Editar</span>
+              </button>
+              <button mat-raised-button [color]="c.activo ? 'warn' : 'primary'" (click)="toggleEstado()">
+                <mat-icon class="icon-md">{{ c.activo ? 'block' : 'check_circle' }}</mat-icon>
+                <span class="ml-1">{{ c.activo ? 'Deshabilitar' : 'Habilitar' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TARJETAS DE TOTALES ──────────────────────────── -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col items-center gap-1 card-glow-corner">
+            <mat-icon class="icon-xl text-theme-light">location_on</mat-icon>
+            <p class="text-2xl font-extrabold text-app leading-none">{{ c.totalSedes }}</p>
+            <p class="text-[10px] font-bold text-app-2 uppercase tracking-wide">Sedes</p>
+          </div>
+          <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col items-center gap-1 card-glow-corner">
+            <mat-icon class="icon-xl text-blue-400">group</mat-icon>
+            <p class="text-2xl font-extrabold text-app leading-none">{{ c.totalUsuarios }}</p>
+            <p class="text-[10px] font-bold text-app-2 uppercase tracking-wide">Usuarios</p>
+          </div>
+          <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col items-center gap-1 card-glow-corner">
+            <mat-icon class="icon-xl text-emerald-400">sports_martial_arts</mat-icon>
+            <p class="text-2xl font-extrabold text-app leading-none">{{ c.totalDeportistas }}</p>
+            <p class="text-[10px] font-bold text-app-2 uppercase tracking-wide">Deportistas</p>
+          </div>
+        </div>
+
+        <!-- ── INFORMACIÓN ──────────────────────────────────── -->
+        <div class="bg-surface-2 border border-app rounded-2xl p-5 card-glow-hero">
+          <h3 class="text-sm font-black text-app mb-4">Información del club</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">NIT</p>
+              <p class="text-sm font-medium text-app">{{ c.nit || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Correo</p>
+              <p class="text-sm font-medium text-app truncate">{{ c.email || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Teléfono</p>
+              <p class="text-sm font-medium text-app">{{ c.telefono || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Dirección</p>
+              <p class="text-sm font-medium text-app">{{ c.direccion || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Ciudad</p>
+              <p class="text-sm font-medium text-app">{{ c.ciudad || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Departamento</p>
+              <p class="text-sm font-medium text-app">{{ c.departamento || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">País</p>
+              <p class="text-sm font-medium text-app">{{ c.pais || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide mb-0.5">Deporte</p>
+              <p class="text-sm font-medium text-app capitalize">{{ c.deporte || '—' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ADMIN PRINCIPAL ──────────────────────────────── -->
+        <div class="bg-surface-2 border border-app rounded-2xl p-5 card-glow-hero">
+          <h3 class="text-sm font-black text-app mb-4">Administrador principal</h3>
+          @if (c.adminPrincipal; as admin) {
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-gradient-theme flex items-center justify-center text-white text-sm font-black flex-shrink-0">
+                {{ admin.nombres.charAt(0) }}{{ admin.apellidos.charAt(0) }}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-app truncate">{{ admin.nombres }} {{ admin.apellidos }}</p>
+                <p class="text-xs text-app-3 truncate">{{ admin.email }}</p>
+              </div>
+            </div>
+          } @else {
+            <div class="flex items-center gap-2 text-app-3">
+              <mat-icon class="icon-md">person_off</mat-icon>
+              <p class="text-sm">Este club no tiene un administrador asignado</p>
+            </div>
+          }
+        </div>
+
+        <!-- ── SUSCRIPCIONES ────────────────────────────────── -->
+        <div class="bg-surface-2 border border-app rounded-2xl p-5 card-glow-hero">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-black text-app">Suscripciones</h3>
+            <button mat-raised-button color="primary" (click)="abrirNuevaSuscripcion()">
+              <mat-icon class="icon-md">add</mat-icon>
+              <span class="ml-1">Nueva suscripción</span>
+            </button>
+          </div>
+
+          @if (loadingSusc()) {
+            <div class="flex items-center justify-center py-8">
+              <mat-spinner diameter="28" />
+            </div>
+          } @else if (suscripciones().length === 0) {
+            <div class="flex flex-col items-center justify-center py-8 gap-2 text-app-3">
+              <mat-icon class="icon-2xl">receipt_long</mat-icon>
+              <p class="text-sm">Este club no tiene suscripciones registradas</p>
+            </div>
+          } @else {
+            <div class="flex flex-col gap-2.5">
+              @for (s of suscripciones(); track s.id) {
+                <div class="flex items-center gap-3 p-3 rounded-xl border border-app bg-surface"
+                     [class.opacity-60]="!s.activo">
+                  <div class="w-9 h-9 rounded-lg bg-theme-faded flex items-center justify-center flex-shrink-0">
+                    <mat-icon class="icon-sm text-theme-light">workspace_premium</mat-icon>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <p class="text-sm font-bold text-app">{{ s.planNombre }}</p>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black"
+                            [class]="estadoSuscClase(s.estado)">
+                        {{ estadoSuscLabel(s.estado) }}
+                      </span>
+                      @if (s.activo) {
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-400">Vigente</span>
+                      }
+                    </div>
+                    <p class="text-xs text-app-3 mt-0.5">
+                      {{ s.periodo }} · {{ s.fechaInicio | date:'dd/MM/yyyy' }} – {{ s.fechaFin | date:'dd/MM/yyyy' }}
+                    </p>
+                    @if (s.motivoCancelacion) {
+                      <p class="text-[11px] text-red-400 mt-0.5">Cancelada: {{ s.motivoCancelacion }}</p>
+                    }
+                  </div>
+                  <div class="text-right flex-shrink-0">
+                    <p class="text-sm font-extrabold text-app">{{ s.precioPagado | currency:'$':'symbol':'1.0-0' }}</p>
+                    @if (s.estado === 'activo' || s.estado === 'prueba' || s.estado === 'pendiente') {
+                      <button mat-button color="warn" class="!min-w-0 !px-2 !text-xs" (click)="cancelarSuscripcion(s)">
+                        Cancelar
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ── MODAL EDITAR ──────────────────────────────────────────── -->
+<ng-template #editarTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-theme-faded flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-theme-light">edit</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">Editar club</h2>
+          <p class="text-xs text-app-2">{{ club()?.nombre }}</p>
+        </div>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 transition-colors"
+              (click)="cerrarModal()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="px-6 py-5 flex flex-col gap-4 overflow-y-auto max-h-[65vh]">
+
+      <mat-form-field class="w-full">
+        <mat-label>Nombre del club</mat-label>
+        <input matInput formControlName="nombre" autocomplete="off" />
+        @if (form.get('nombre')?.hasError('required') && form.get('nombre')?.touched) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>NIT</mat-label>
+          <input matInput formControlName="nit" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field class="w-full">
+          <mat-label>Deporte</mat-label>
+          <input matInput formControlName="deporte" autocomplete="off" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="w-full">
+        <mat-label>Correo</mat-label>
+        <input matInput formControlName="email" inputmode="email" autocomplete="off" />
+        @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+          <mat-error>Correo inválido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="w-full">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" inputmode="tel" autocomplete="off" />
+      </mat-form-field>
+
+      <mat-form-field class="w-full">
+        <mat-label>Dirección</mat-label>
+        <input matInput formControlName="direccion" autocomplete="off" />
+      </mat-form-field>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>Ciudad</mat-label>
+          <input matInput formControlName="ciudad" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field class="w-full">
+          <mat-label>Departamento</mat-label>
+          <input matInput formControlName="departamento" autocomplete="off" />
+        </mat-form-field>
+        <mat-form-field class="w-full">
+          <mat-label>País</mat-label>
+          <input matInput formControlName="pais" autocomplete="off" />
+        </mat-form-field>
+      </div>
+
+      <div class="flex gap-3 pt-2 border-t border-app">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarModal()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="flex-1"
+                [disabled]="form.invalid || guardando()">
+          <span class="flex items-center justify-center gap-2">
+            @if (guardando()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">save</mat-icon> }
+            Guardar
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>
+
+<!-- ── MODAL NUEVA SUSCRIPCIÓN ───────────────────────────────── -->
+<ng-template #nuevaSuscTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-theme-faded flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-theme-light">workspace_premium</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">Nueva suscripción</h2>
+          <p class="text-xs text-app-2">{{ club()?.nombre }}</p>
+        </div>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 transition-colors"
+              (click)="cerrarSusc()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <form [formGroup]="suscForm" (ngSubmit)="crearSuscripcion()" class="px-6 py-5 flex flex-col gap-4">
+
+      <div class="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
+        <mat-icon class="icon-sm text-blue-400 flex-shrink-0 mt-0.5">info</mat-icon>
+        <p class="text-xs text-blue-300 leading-snug">
+          Esta suscripción quedará como la vigente. Las anteriores del club se desactivarán automáticamente.
+        </p>
+      </div>
+
+      <mat-form-field class="w-full">
+        <mat-label>Plan</mat-label>
+        <mat-icon matPrefix class="icon-prefix">workspace_premium</mat-icon>
+        <mat-select formControlName="planId">
+          @for (p of planes(); track p.id) {
+            <mat-option [value]="p.id">{{ p.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (suscForm.get('planId')?.hasError('required') && suscForm.get('planId')?.touched) {
+          <mat-error>Selecciona un plan</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>Período</mat-label>
+          <mat-icon matPrefix class="icon-prefix">event_repeat</mat-icon>
+          <mat-select formControlName="periodo">
+            <mat-option value="mensual">Mensual</mat-option>
+            <mat-option value="anual">Anual</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Fecha de inicio</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="fechaInicio" readonly />
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="w-full">
+        <mat-label>Precio pagado</mat-label>
+        <mat-icon matPrefix class="icon-prefix">attach_money</mat-icon>
+        <input matInput milesInput formControlName="precioPagado" inputmode="numeric" placeholder="0" />
+        <mat-hint>Se precarga del plan; edítalo si aplica descuento o cortesía</mat-hint>
+      </mat-form-field>
+
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>Método de pago</mat-label>
+          <mat-icon matPrefix class="icon-prefix">credit_card</mat-icon>
+          <mat-select formControlName="metodoPago">
+            @for (m of metodosPago; track m) {
+              <mat-option [value]="m">{{ m }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Referencia</mat-label>
+          <mat-icon matPrefix class="icon-prefix">tag</mat-icon>
+          <input matInput formControlName="referenciaPago" placeholder="Ej: TRX-123" autocomplete="off" />
+        </mat-form-field>
+      </div>
+
+      <div class="flex gap-3 pt-2 border-t border-app">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarSusc()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="flex-1"
+                [disabled]="suscForm.invalid || creandoSusc()">
+          <span class="flex items-center justify-center gap-2">
+            @if (creandoSusc()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">check</mat-icon> }
+            Crear suscripción
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>

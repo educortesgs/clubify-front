@@ -1,0 +1,223 @@
+<div class="min-h-screen app-depth-bg text-app font-sans pb-24 pt-12">
+  <div class="relative max-w-7xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+    <!-- TÍTULO + ACCIÓN -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-black text-app tracking-tight">Deportistas</h1>
+        <p class="text-sm font-medium text-app-2">Gestión de deportistas del club</p>
+      </div>
+      @if (isAdmin()) {
+        <button mat-raised-button color="primary" class="btn-responsive" (click)="crearDeportista()">
+          <mat-icon>person_add</mat-icon>
+          <span class="hidden sm:inline ml-1">Nuevo deportista</span>
+        </button>
+      }
+    </div>
+
+    <!-- FILTROS -->
+    <app-filtros-deportistas
+      [sedes]="sedes()"
+      (filtrar)="onFiltrar($event)">
+    </app-filtros-deportistas>
+
+    <!-- CONTADOR -->
+    <p class="text-xs font-bold text-app-2">
+      @if (loading()) { Cargando... }
+      @else { {{ deportistas().length }} deportistas encontrados }
+    </p>
+
+    <!-- LOADING -->
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-20 gap-3">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="text-xs font-semibold text-app-2">Cargando deportistas...</p>
+      </div>
+
+    } @else if (deportistas().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 gap-4">
+        <div class="w-20 h-20 rounded-3xl bg-surface flex items-center justify-center border border-app">
+          <mat-icon class="text-app-3 icon-3xl">group_off</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-base font-black text-app mb-1">Sin resultados</p>
+          <p class="text-sm text-app-2">No hay deportistas con los filtros aplicados</p>
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- GRID DE CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (d of deportistas(); track d.id) {
+          <div class="bg-surface-2 border border-app rounded-2xl overflow-hidden card-glow-corner-right hover:border-theme hover:-translate-y-0.5 hover:shadow-app transition-all cursor-pointer"
+               (click)="verDetalle(d)" onkeypress="">
+
+            <!-- Header: nombre + estado + menú -->
+            <div class="px-5 pt-4 pb-3 border-b border-app">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-sm font-black text-app leading-tight truncate">
+                    {{ d.nombres }} {{ d.apellidos }}
+                  </h3>
+                  <p class="text-xs font-medium text-app-2 mt-0.5">
+                    @if (d.edad) { {{ d.edad }} años } @else { 10 años }
+                    @if (d.edad && d.genero) { · } @else { · }
+                    @if (d.genero.nombre) { {{ d.genero.nombre }} } @else { Femenino }
+                  </p>
+                </div>
+                <div class="flex items-center gap-0.5 flex-shrink-0">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                        [class]="d.estado.id === 1 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+                    <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                          [class]="d.estado.id === 1 ? 'bg-emerald-400' : 'bg-red-400'"></span>
+                    {{ d.estado.id === 1 ? 'Activo' : 'Inactivo' }}
+                  </span>
+                  <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                    <mat-icon class="icon-lg text-app-2 mb-1">more_vert</mat-icon>
+                  </button>
+                  <mat-menu #menu="matMenu" class="app-menu">
+                    <button mat-menu-item (click)="verDetalle(d)">
+                      <mat-icon>visibility</mat-icon>Ver detalle
+                    </button>
+                    @if (isAdmin()) {
+                      <button mat-menu-item (click)="editarDeportista(d.id)">
+                        <mat-icon>edit</mat-icon>Editar
+                      </button>
+                      @if (d.estado.id !== 1) {
+                        <button mat-menu-item (click)="activar(d)">
+                          <mat-icon>person</mat-icon>Activar
+                        </button>
+                      }
+                      @if (d.estado.id === 1) {
+                        <button mat-menu-item (click)="inactivar(d)">
+                          <mat-icon>person_off</mat-icon>Desactivar
+                        </button>
+                      }
+                      @if (d.estado.id !== 3) {
+                        <button mat-menu-item class="text-red-400" (click)="abrirRetiro(d)">
+                          <mat-icon class="text-red-400">exit_to_app</mat-icon>Retirar
+                        </button>
+                      }
+                    }
+                  </mat-menu>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cuerpo: info izquierda + mensualidad derecha -->
+            <div class="px-5 py-4 flex gap-4 justify-between">
+
+              <!-- Izquierda: documento + sede/grupo -->
+              <div class="flex flex-col gap-3 min-w-0 flex-1">
+
+                <!-- Documento -->
+                <div class="flex items-start gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-surface-2 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <mat-icon class="icon-sm text-app-3">badge</mat-icon>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Documento</p>
+                    <p class="text-sm font-bold text-app truncate">
+                      {{ d.tipoDocumento.codigo || 'TI' }} · {{ d.documentoNumero || '—' }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Sede y grupo -->
+                <div class="flex items-start gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-surface-2 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <mat-icon class="icon-sm text-app-3">location_on</mat-icon>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Sede y grupo</p>
+                    <p class="text-sm font-bold text-app truncate">
+                      {{ d.sede.nombre || '—' }} <br>
+                      {{ d.grupo.nombre || '—' }}
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Derecha: mensualidad -->
+              <div class="flex flex-col items-end justify-center gap-1 flex-shrink-0 pl-3 border-l border-app">
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Mensualidad</p>
+                <p class="text-base font-black text-theme-light">
+                  {{ d.valorMensualidad != null ? (d.valorMensualidad | currency:'$ ':'symbol':'1.0-0') : '$60.000' }}
+                </p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                  Al día
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- ── DIALOG: Retiro de deportista ──────────────────────────── -->
+<ng-template #retiroDialogTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-500/15 flex items-center justify-center flex-shrink-0">
+          <mat-icon class="text-red-400 icon-md">exit_to_app</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">Retirar deportista</h2>
+          @if (deportistaSeleccionado()) {
+            <p class="text-xs text-app-2">
+              {{ deportistaSeleccionado()!.nombres }} {{ deportistaSeleccionado()!.apellidos }}
+            </p>
+          }
+        </div>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 transition-colors"
+              (click)="cerrarRetiro()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <form [formGroup]="retiroForm" (ngSubmit)="confirmarRetiro()" class="px-6 py-5 flex flex-col gap-4">
+
+      <div class="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-red-500/10 border border-red-500/20">
+        <mat-icon class="icon-sm text-red-400 flex-shrink-0 mt-0.5">info</mat-icon>
+        <p class="text-xs text-red-300 leading-snug">
+          Al retirar al deportista se le quitará del grupo activo y quedará marcado como retirado en el historial.
+        </p>
+      </div>
+
+      <mat-form-field class="w-full">
+        <mat-label>Motivo de retiro</mat-label>
+        <mat-icon matPrefix class="icon-prefix">notes</mat-icon>
+        <textarea matInput formControlName="motivo" rows="3"
+                  placeholder="Ej: Cambio de ciudad, decisión personal..."></textarea>
+        @if (retiroForm.get('motivo')?.hasError('required') && retiroForm.get('motivo')?.touched) {
+          <mat-error>El motivo es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="flex gap-3 pt-2 border-t border-app">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarRetiro()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="warn" class="flex-1"
+                [disabled]="retiroForm.invalid || procesando()">
+          <span class="flex items-center justify-center gap-2">
+            @if (procesando()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">exit_to_app</mat-icon> }
+            Confirmar retiro
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>

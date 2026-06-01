@@ -1,0 +1,68 @@
+<div class="verif-page">
+  <div class="verif-card">
+
+    <!-- Logo -->
+    <div class="verif-logo">
+      <img src="/img/clubify-logo-blackbg.svg" alt="Clubify" class="verif-logo-img">
+      <span class="logo-text">Clubify</span>
+    </div>
+
+    <div class="verif-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="30" height="30">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+    </div>
+
+    <h1>Verifica tu correo</h1>
+    <p class="verif-subtitle">Enviamos un código de 6 dígitos a <strong>{{ email() }}</strong></p>
+
+    <!-- 6 casillas -->
+    <div class="codigo-row" (paste)="onCodigoPaste($event)">
+      @for (c of codigo(); track $index) {
+        <input
+          type="text"
+          inputmode="numeric"
+          maxlength="1"
+          autocomplete="one-time-code"
+          class="codigo-box"
+          [class.field-invalid]="error()"
+          [value]="c"
+          (input)="onCodigoInput($index, $event)"
+          (keydown)="onCodigoKeydown($index, $event)">
+      }
+    </div>
+
+    @if (error()) {
+      <p class="field-error text-center">{{ error() }}</p>
+    }
+
+    <button type="button" class="btn-verif"
+            (click)="verificar()"
+            [disabled]="verificando() || codigoCompleto().length !== 6">
+      @if (!verificando()) {
+        <span>Verificar</span>
+      } @else {
+        <span class="spinner"></span>
+      }
+    </button>
+
+    <!-- Reenviar -->
+    <p class="codigo-reenviar">
+      ¿No recibiste el código?
+      @if (cooldown() > 0) {
+        <span class="codigo-reenviar-wait">Reenviar en {{ cooldown() }}s</span>
+      } @else {
+        <button type="button" class="codigo-reenviar-btn"
+                (click)="reenviar()" [disabled]="reenviando()">
+          {{ reenviando() ? 'Reenviando…' : 'Reenviar código' }}
+        </button>
+      }
+    </p>
+
+    <p class="verif-login-link">
+      <a routerLink="/login">Volver al inicio de sesión</a>
+    </p>
+
+  </div>
+</div>

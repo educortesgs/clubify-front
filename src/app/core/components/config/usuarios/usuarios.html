@@ -1,0 +1,333 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Cabecera -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-base font-black text-app">Usuarios</h2>
+      <p class="text-xs font-medium text-app-2">Gestiona los accesos al club</p>
+    </div>
+    <button mat-raised-button color="primary" class="btn-responsive" (click)="abrirNuevo()">
+      <mat-icon>person_add</mat-icon>
+      <span class="hidden sm:inline ml-1">Nuevo usuario</span>
+    </button>
+  </div>
+
+  <!-- ── CARDS — móvil ──────────────────────────────────────────── -->
+  <div class="flex flex-col gap-3 sm:hidden">
+
+    @if (usuarios().length === 0) {
+      <div class="flex flex-col items-center justify-center py-16 gap-3 border border-app rounded-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-surface-2 border border-app flex items-center justify-center">
+          <mat-icon class="icon-xl text-app-3">manage_accounts</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-black text-app mb-1">Sin usuarios</p>
+          <p class="text-xs text-app-2">Crea el primer usuario del club</p>
+        </div>
+        <button mat-stroked-button (click)="abrirNuevo()">Crear usuario</button>
+      </div>
+    }
+
+    @for (row of usuarios(); track row.id) {
+      <div class="bg-surface-3 border border-app rounded-2xl p-4 flex flex-col gap-3"
+           [class.opacity-50]="!row.activo">
+
+        <!-- Avatar + nombre + menú -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-theme flex items-center justify-center text-white text-xs font-black flex-shrink-0 select-none">
+            {{ iniciales(row) }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <p class="text-sm font-black text-app truncate"> {{ row.nombres }} {{ row.apellidos }},</p>
+              @if (esMiCuenta(row)) {
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-black bg-theme-faded text-theme flex-shrink-0">Tú</span>
+              }
+            </div>
+            <p class="text-xs text-app-3 truncate">{{ row.email }}</p>
+          </div>
+          <button mat-icon-button [matMenuTriggerFor]="cardMenu" (click)="$event.stopPropagation()" class="flex-shrink-0 -mt-1 -mr-2">
+            <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+          </button>
+          <mat-menu #cardMenu="matMenu" class="app-menu">
+            <button mat-menu-item (click)="abrirEditar(row)">
+              <mat-icon>edit</mat-icon>Editar
+            </button>
+            <button mat-menu-item (click)="toggleEstado(row)" [disabled]="esMiCuenta(row)">
+              <mat-icon>{{ row.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              {{ row.activo ? 'Inactivar' : 'Activar' }}
+            </button>
+          </mat-menu>
+        </div>
+
+        <!-- Rol + sede + estado -->
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-app flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                  [class]="colorRol(row.rolNombre)">
+              <mat-icon class="icon-xs">badge</mat-icon>
+              {{ row.rolNombre }}
+            </span>
+            @if (row.sedeNombre) {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-3 text-app-2 border border-app">
+                <mat-icon class="icon-xs">location_on</mat-icon>
+                {{ row.sedeNombre }}
+              </span>
+            }
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                [class]="row.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [class]="row.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+            {{ row.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+
+      </div>
+    }
+
+  </div>
+
+  <!-- ── TABLA — desktop ────────────────────────────────────────── -->
+  <div class="hidden sm:block border border-app rounded-2xl overflow-hidden overflow-x-auto inset-shadow-sm inset-shadow-indigo-500/50">
+    <table mat-table [dataSource]="usuarios()" class="w-full">
+
+      <!-- Nombre + email -->
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Usuario</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="flex items-center gap-3 py-1" [class.opacity-50]="!row.activo">
+            <div class="w-9 h-9 rounded-full bg-gradient-theme flex items-center justify-center text-white text-xs font-black flex-shrink-0 select-none">
+              {{ iniciales(row) }}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black text-app">{{ row.apellidos }}, {{ row.nombres }}</span>
+                @if (esMiCuenta(row)) {
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-black bg-theme-faded text-theme">Tú</span>
+                }
+              </div>
+              <span class="text-xs text-app-3">{{ row.email }}</span>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Rol -->
+      <ng-container matColumnDef="rol">
+        <th mat-header-cell *matHeaderCellDef>Rol</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                [class]="colorRol(row.rolNombre)">
+            <mat-icon class="icon-xs">badge</mat-icon>
+            {{ row.rolNombre }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Sede -->
+      <ng-container matColumnDef="sede">
+        <th mat-header-cell *matHeaderCellDef>Sede</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.sedeNombre) {
+            <span class="text-sm font-medium text-app-2">{{ row.sedeNombre }}</span>
+          } @else {
+            <span class="text-sm text-app-3">—</span>
+          }
+        </td>
+      </ng-container>
+
+      <!-- Estado -->
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                [class]="row.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [class]="row.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+            {{ row.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Acciones -->
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+            <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" class="app-menu">
+            <button mat-menu-item (click)="abrirEditar(row)">
+              <mat-icon>edit</mat-icon>Editar
+            </button>
+            <button mat-menu-item (click)="toggleEstado(row)" [disabled]="esMiCuenta(row)">
+              <mat-icon>{{ row.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              {{ row.activo ? 'Inactivar' : 'Activar' }}
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas;"
+          class="hover:bg-surface-2 transition-colors cursor-default"></tr>
+
+    </table>
+
+    <!-- Sin usuarios -->
+    @if (usuarios().length === 0) {
+      <div class="flex flex-col items-center justify-center py-16 gap-3">
+        <div class="w-14 h-14 rounded-2xl bg-surface-2 border border-app flex items-center justify-center">
+          <mat-icon class="icon-xl text-app-3">manage_accounts</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-black text-app mb-1">Sin usuarios</p>
+          <p class="text-xs text-app-2">Crea el primer usuario del club</p>
+        </div>
+        <button mat-stroked-button (click)="abrirNuevo()">Crear usuario</button>
+      </div>
+    }
+  </div>
+
+</div>
+
+<!-- ── MODAL CREAR / EDITAR ───────────────────────────────────── -->
+<ng-template #dialogTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-theme flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-white">{{ editando() ? 'edit' : 'person_add' }}</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">
+            {{ editando() ? 'Editar usuario' : 'Nuevo usuario' }}
+          </h2>
+          <p class="text-xs text-app-2">
+            {{ editando() ? (editando()!.nombres + ' ' + editando()!.apellidos) : 'Completa los datos del usuario' }}
+          </p>
+        </div>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+              (click)="cerrarModal()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="px-6 py-5 flex flex-col gap-4 overflow-y-auto max-h-[65vh]">
+
+      <!-- Nombres + Apellidos -->
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>Nombres</mat-label>
+          <mat-icon matPrefix class="icon-prefix">person</mat-icon>
+          <input matInput formControlName="nombres" placeholder="Ej: Juan" autocomplete="off" />
+          @if (form.get('nombres')?.hasError('required') && form.get('nombres')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Apellidos</mat-label>
+          <mat-icon matPrefix class="icon-prefix">person</mat-icon>
+          <input matInput formControlName="apellidos" placeholder="Ej: Pérez" autocomplete="off" />
+          @if (form.get('apellidos')?.hasError('required') && form.get('apellidos')?.touched) {
+            <mat-error>Obligatorio</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Email -->
+      <mat-form-field class="w-full">
+        <mat-label>Correo electrónico</mat-label>
+        <mat-icon matPrefix class="icon-prefix">email</mat-icon>
+        <input matInput formControlName="email" type="email" [autocomplete]="false" placeholder="juan@ejemplo.com" autocomplete="off" />
+        @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
+          <mat-error>El correo es obligatorio</mat-error>
+        }
+        @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+          <mat-error>Correo inválido</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Contraseña -->
+      <mat-form-field class="w-full">
+        <mat-label>{{ editando() ? 'Nueva contraseña' : 'Contraseña' }}</mat-label>
+        <mat-icon matPrefix class="icon-prefix">lock</mat-icon>
+        <input matInput formControlName="password"  [autocomplete]="false" 
+               [type]="mostrarPassword() ? 'text' : 'password'"
+               [placeholder]="editando() ? 'Dejar vacío para no cambiar' : 'Mínimo 8 caracteres'"
+               autocomplete="off" />
+        <button type="button" mat-icon-button matSuffix
+                (click)="mostrarPassword.update(v => !v)">
+          <mat-icon class="icon-md text-app-3">{{ mostrarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (editando()) {
+          <mat-hint>Dejar vacío para conservar la contraseña actual</mat-hint>
+        }
+        @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
+          <mat-error>La contraseña es obligatoria</mat-error>
+        }
+        @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
+          <mat-error>Mínimo 8 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Rol -->
+      <mat-form-field class="w-full">
+        <mat-label>Rol</mat-label>
+        <mat-icon matPrefix class="icon-prefix">badge</mat-icon>
+        <mat-select formControlName="rolId">
+          @for (rol of ROLES; track rol.id) {
+            <mat-option [value]="rol.id">{{ rol.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (form.get('rolId')?.hasError('required') && form.get('rolId')?.touched) {
+          <mat-error>El rol es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Teléfono + Sede -->
+      <div class="grid grid-cols-2 gap-3">
+        <mat-form-field class="w-full">
+          <mat-label>Teléfono</mat-label>
+          <mat-icon matPrefix class="icon-prefix">phone</mat-icon>
+          <input matInput formControlName="telefono" placeholder="Ej: 3001234567"
+                 autocomplete="off" type="tel" inputmode="numeric"
+                 (input)="$any($event.target).value = $any($event.target).value.replace(/[^0-9]/g,''); form.get('telefono')!.setValue($any($event.target).value, {emitEvent:false})" />
+        </mat-form-field>
+
+        <mat-form-field class="w-full">
+          <mat-label>Sede (opcional)</mat-label>
+          <mat-icon matPrefix class="icon-prefix">location_on</mat-icon>
+          <mat-select formControlName="sedeId">
+            <mat-option [value]="null">Sin sede</mat-option>
+            @for (sede of sedes(); track sede.id) {
+              <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Botones -->
+      <div class="flex gap-3 pt-4 border-t border-app mt-2">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarModal()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="flex-1"
+                [disabled]="form.invalid || guardando()">
+          <span class="flex items-center justify-center gap-2">
+            @if (guardando()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">save</mat-icon> }
+            Guardar
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>

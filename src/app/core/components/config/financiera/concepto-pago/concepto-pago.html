@@ -1,0 +1,296 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Cabecera -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-base font-black text-app">Conceptos de pago</h2>
+      <p class="text-xs font-medium text-app-2">Parametriza las categorías de ingreso del club</p>
+    </div>
+    <button mat-raised-button color="primary" class="btn-responsive" (click)="abrirNuevo()">
+      <mat-icon>add</mat-icon>
+      <span class="hidden sm:inline ml-1">Nuevo concepto</span>
+    </button>
+  </div>
+
+  <!-- ── CARDS — móvil ──────────────────────────────────────────── -->
+  <div class="flex flex-col gap-3 sm:hidden">
+
+    @if (conceptos().length === 0) {
+      <div class="flex flex-col items-center justify-center py-16 gap-3 border border-app rounded-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-surface-2 border border-app flex items-center justify-center">
+          <mat-icon class="icon-xl text-app-3">trending_up</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-black text-app mb-1">Sin conceptos de pago</p>
+          <p class="text-xs text-app-2">Crea el primer concepto de ingreso del club</p>
+        </div>
+        <button mat-stroked-button (click)="abrirNuevo()">Crear concepto</button>
+      </div>
+    }
+
+    @for (row of conceptos(); track row.id) {
+      <div class="bg-surface-2 border border-app rounded-2xl p-4 flex flex-col gap-3">
+
+        <!-- Nombre + acciones -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+            <mat-icon class="icon-sm text-emerald-400">trending_up</mat-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p class="text-sm font-black text-app truncate">{{ row.nombre }}</p>
+              @if (row.esMensualidad) {
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-400">
+                  <mat-icon class="icon-sm">calendar_month</mat-icon>Mensualidad
+                </span>
+              }
+              @if (row.esExterno) {
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400">
+                  <mat-icon class="icon-sm">business</mat-icon>Externo
+                </span>
+              }
+            </div>
+            @if (row.descripcion) {
+              <p class="text-xs text-app-3 leading-tight">{{ row.descripcion }}</p>
+            }
+          </div>
+          <button mat-icon-button [matMenuTriggerFor]="cardMenu" (click)="$event.stopPropagation()">
+            <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+          </button>
+          <mat-menu #cardMenu="matMenu" class="app-menu">
+            <button mat-menu-item (click)="abrirEditar(row)">
+              <mat-icon>edit</mat-icon>Editar
+            </button>
+            <button mat-menu-item (click)="toggleEstado(row)">
+              <mat-icon>{{ row.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              {{ row.activo ? 'Desactivar' : 'Activar' }}
+            </button>
+          </mat-menu>
+        </div>
+
+        <!-- Valor defecto + usos + estado -->
+        <div class="flex items-center justify-between pt-3 border-t border-app">
+          <div class="flex items-center gap-3">
+            @if (row.valorDefecto != null) {
+              <div class="flex items-center gap-1">
+                <mat-icon class="icon-sm text-app-3">attach_money</mat-icon>
+                <span class="text-xs font-black text-app">{{ row.valorDefecto | currency:'$':'symbol':'1.0-0' }}</span>
+              </div>
+            }
+            <div class="flex items-center gap-1.5">
+              <mat-icon class="icon-sm text-app-3">receipt_long</mat-icon>
+              <span class="text-xs font-bold text-app-2">{{ row.cantidadUsos }} usos</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                [class]="row.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [class]="row.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+            {{ row.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+
+      </div>
+    }
+
+  </div>
+
+  <!-- ── TABLA — desktop ────────────────────────────────────────── -->
+  <div class="hidden sm:block border border-app rounded-2xl overflow-hidden overflow-x-auto inset-shadow-sm inset-shadow-indigo-500/50">
+    <table mat-table [dataSource]="conceptos()" class="w-full">
+
+      <!-- Nombre + descripción -->
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Concepto</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="flex flex-col gap-0.5 py-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+                <mat-icon class="icon-sm text-emerald-400">trending_up</mat-icon>
+              </div>
+              <span class="text-sm font-black text-app">{{ row.nombre }}</span>
+              @if (row.esMensualidad) {
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-400">
+                  <mat-icon class="icon-sm">calendar_month</mat-icon>Mensualidad
+                </span>
+              }
+              @if (row.esExterno) {
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400">
+                  <mat-icon class="icon-sm">business</mat-icon>Externo
+                </span>
+              }
+            </div>
+            @if (row.descripcion) {
+              <span class="text-xs text-app-3 leading-tight pl-9">{{ row.descripcion }}</span>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Valor defecto -->
+      <ng-container matColumnDef="valorDefecto">
+        <th mat-header-cell *matHeaderCellDef>Valor ref.</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.valorDefecto != null) {
+            <span class="text-sm font-black text-app">
+              {{ row.valorDefecto | currency:'$':'symbol':'1.0-0' }}
+            </span>
+          } @else {
+            <span class="text-sm text-app-3">—</span>
+          }
+        </td>
+      </ng-container>
+
+      <!-- Usos -->
+      <ng-container matColumnDef="usos">
+        <th mat-header-cell *matHeaderCellDef>Usos</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="flex items-center gap-1.5">
+            <mat-icon class="icon-sm text-app-3">receipt_long</mat-icon>
+            <span class="text-sm font-bold text-app-2">{{ row.cantidadUsos }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Estado -->
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+                [class]="row.activo ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [class]="row.activo ? 'bg-emerald-400' : 'bg-red-400'"></span>
+            {{ row.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Acciones -->
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+            <mat-icon class="icon-lg text-app-2">more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" class="app-menu">
+            <button mat-menu-item (click)="abrirEditar(row)">
+              <mat-icon>edit</mat-icon>Editar
+            </button>
+            <button mat-menu-item (click)="toggleEstado(row)">
+              <mat-icon>{{ row.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              {{ row.activo ? 'Desactivar' : 'Activar' }}
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas;"
+          class="hover:bg-surface-2 transition-colors cursor-default"></tr>
+
+    </table>
+
+    <!-- Sin conceptos -->
+    @if (conceptos().length === 0) {
+      <div class="flex flex-col items-center justify-center py-16 gap-3">
+        <div class="w-14 h-14 rounded-2xl bg-surface-2 border border-app flex items-center justify-center">
+          <mat-icon class="icon-xl text-app-3">trending_up</mat-icon>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-black text-app mb-1">Sin conceptos de pago</p>
+          <p class="text-xs text-app-2">Crea el primer concepto de ingreso del club</p>
+        </div>
+        <button mat-stroked-button (click)="abrirNuevo()">Crear concepto</button>
+      </div>
+    }
+  </div>
+
+</div>
+
+<!-- ── MODAL ──────────────────────────────────────────────────── -->
+<ng-template #dialogTpl>
+  <div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-app">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+          <mat-icon class="icon-md text-emerald-400">trending_up</mat-icon>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-app leading-tight">
+            {{ editando() ? 'Editar concepto' : 'Nuevo concepto de pago' }}
+          </h2>
+          <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <p class="text-xs text-app-2">{{ editando()?.nombre ?? 'Completa los datos del concepto' }}</p>
+            @if (editando()?.esMensualidad) {
+              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-400">
+                <mat-icon class="icon-sm">calendar_month</mat-icon>Mensualidad
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+              (click)="cerrarModal()">
+        <mat-icon class="icon-md">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="px-6 py-6 flex flex-col gap-5">
+
+      <!-- Nombre -->
+      <mat-form-field class="w-full">
+        <mat-label>Nombre del concepto</mat-label>
+        <mat-icon matPrefix class="icon-prefix">label</mat-icon>
+        <input matInput formControlName="nombre" placeholder="Ej: Mensualidad" autocomplete="off" />
+        @if (form.get('nombre')?.hasError('required') && form.get('nombre')?.touched) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Descripción -->
+      <mat-form-field class="w-full">
+        <mat-label>Descripción</mat-label>
+        <mat-icon matPrefix class="icon-prefix">notes</mat-icon>
+        <textarea matInput formControlName="descripcion" rows="2"
+                  placeholder="Breve descripción del concepto..."></textarea>
+      </mat-form-field>
+
+      <!-- Valor de referencia -->
+      <mat-form-field class="w-full">
+        <mat-label>Valor de referencia</mat-label>
+        <mat-icon matPrefix class="icon-prefix">attach_money</mat-icon>
+        <input matInput milesInput formControlName="valorDefecto"
+               inputmode="numeric" placeholder="Ej: 60.000" />
+        <mat-hint>Opcional — se sugerirá al registrar un pago con este concepto</mat-hint>
+      </mat-form-field>
+
+      <!-- Toggle esExterno -->
+      <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-surface border border-app mt-2">
+        <div class="flex flex-col gap-0.5">
+          <p class="text-sm font-bold text-app leading-tight">Pago externo</p>
+          <p class="text-xs text-app-3">No requiere asociar un deportista</p>
+        </div>
+        <mat-slide-toggle formControlName="esExterno" color="primary" />
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex gap-3 pt-2 border-t border-app">
+        <button type="button" mat-stroked-button class="flex-1" (click)="cerrarModal()">
+          Cancelar
+        </button>
+        <button type="submit" mat-raised-button color="primary" class="flex-1"
+                [disabled]="form.invalid || guardando()">
+          <span class="flex items-center justify-center gap-2">
+            @if (guardando()) { <mat-spinner diameter="16" class="btn-spinner" /> }
+            @else { <mat-icon class="icon-sm">save</mat-icon> }
+            Guardar
+          </span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>

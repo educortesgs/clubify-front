@@ -1,0 +1,244 @@
+<div class="bg-surface-2 border border-app rounded-3xl w-full shadow-app card-glow-hero overflow-hidden flex flex-col">
+
+  <!-- ── LOADING ──────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-20 gap-4">
+      <mat-spinner diameter="36" />
+      <p class="text-sm font-medium text-app-2">Cargando deportista...</p>
+    </div>
+  }
+
+  @if (!loading() && deportista(); as d) {
+
+    <!-- ── HEADER ─────────────────────────────────────────────── -->
+    <div class="flex items-start justify-between px-6 pt-6 pb-4 border-b border-app flex-shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-theme flex items-center justify-center text-white font-black text-base flex-shrink-0 select-none">
+          {{ (d.nombres || '?').charAt(0) }}{{ (d.apellidos || '?').charAt(0) }}
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-base font-black text-app leading-tight truncate">
+            {{ d.apellidos || '—' }}, {{ d.nombres || '—' }}
+          </h2>
+          <p class="text-xs font-medium text-app-2 mt-0.5">
+            {{ d.genero?.nombre || '—' }}
+            @if (d.edad) { · {{ d.edad }} años }
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0 ml-3">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black"
+              [class]="d.estado.id === 1 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'">
+          <span class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                [class]="d.estado.id === 1 ? 'bg-emerald-400' : 'bg-red-400'"></span>
+          {{ d.estado.id === 1 ? 'Activo' : 'Inactivo' }}
+        </span>
+        <button class="w-8 h-8 rounded-full bg-surface-3 border-0 flex items-center justify-center cursor-pointer text-app-2 hover:bg-surface-3 transition-colors"
+                (click)="cerrar()">
+          <mat-icon class="icon-md">close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── BODY ───────────────────────────────────────────────── -->
+    <div class="px-6 py-5 flex flex-col gap-5 overflow-y-auto">
+
+      <!-- DATOS PERSONALES -->
+      <section>
+        <h3 class="flex items-center gap-2 text-[10px] font-black text-app-3 uppercase tracking-widest mb-3">
+          <mat-icon class="icon-sm">person</mat-icon>
+          Datos personales
+        </h3>
+        <div class="grid grid-cols-2 gap-3">
+
+          <!-- Documento -->
+          <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2 col-span-2">
+            <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">badge</mat-icon>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Documento</p>
+              <p class="text-sm font-black text-app">
+                {{ d.tipoDocumento?.codigo || '—' }} · {{ d.documentoNumero || '—' }}
+              </p>
+              <p class="text-[10px] font-medium text-app-3">{{ d.tipoDocumento?.nombre }}</p>
+            </div>
+          </div>
+
+          <!-- Fecha nacimiento -->
+          <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+            <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">cake</mat-icon>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Nacimiento</p>
+              <p class="text-sm font-black text-app">{{ formatFecha(d.fechaNacimiento) }}</p>
+            </div>
+          </div>
+
+          <!-- Teléfono -->
+          @if (d.telefono) {
+            <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+              <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">phone</mat-icon>
+              <div>
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Teléfono</p>
+                <p class="text-sm font-black text-app">{{ d.telefono }}</p>
+              </div>
+            </div>
+          }
+
+          <!-- Municipio -->
+          @if (d.municipio) {
+            <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+              <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">location_city</mat-icon>
+              <div>
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Municipio</p>
+                <p class="text-sm font-black text-app">{{ d.municipio }}</p>
+              </div>
+            </div>
+          }
+
+          <!-- Condición médica -->
+          @if (d.condicionMedica) {
+            <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2 col-span-2">
+              <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">medical_services</mat-icon>
+              <div>
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Condición médica</p>
+                <p class="text-sm font-black text-app">{{ d.condicionMedica }}</p>
+              </div>
+            </div>
+          }
+
+          <!-- EPS -->
+          @if (d.eps) {
+            <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2 col-span-2">
+              <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">health_and_safety</mat-icon>
+              <div>
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">EPS</p>
+                <p class="text-sm font-black text-app">{{ d.eps }}</p>
+              </div>
+            </div>
+          }
+
+        </div>
+      </section>
+
+      <!-- DATOS DEL CLUB -->
+      <section>
+        <h3 class="flex items-center gap-2 text-[10px] font-black text-app-3 uppercase tracking-widest mb-3">
+          <mat-icon class="icon-sm">sports_martial_arts</mat-icon>
+          Datos del club
+        </h3>
+        <div class="grid grid-cols-2 gap-3">
+
+          <!-- Sede -->
+          <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+            <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">location_on</mat-icon>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Sede</p>
+              <p class="text-sm font-black text-app">{{ d.sede?.nombre || '—' }}</p>
+            </div>
+          </div>
+
+          <!-- Grupo -->
+          <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+            <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">group</mat-icon>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Grupo</p>
+              <p class="text-sm font-black text-app">{{ d.grupo?.nombre || '—' }}</p>
+            </div>
+          </div>
+
+          <!-- Fecha ingreso -->
+          <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+            <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">calendar_today</mat-icon>
+            <div>
+              <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Ingreso</p>
+              <p class="text-sm font-black text-app">{{ formatFecha(d.fechaIngreso) }}</p>
+            </div>
+          </div>
+
+          <!-- Tipo de sangre -->
+          @if (d.tipoSangre) {
+            <div class="bg-surface-2 rounded-xl p-3 flex items-start gap-2">
+              <mat-icon class="icon-sm text-app-3 mt-0.5 flex-shrink-0">water_drop</mat-icon>
+              <div>
+                <p class="text-[10px] font-bold text-app-3 uppercase tracking-wide">Tipo de sangre</p>
+                <p class="text-sm font-black text-app">{{ d.tipoSangre.nombre }}</p>
+              </div>
+            </div>
+          }
+
+        </div>
+      </section>
+
+      <!-- ACUDIENTES -->
+      @if (d.acudiente) {
+        <section>
+          <h3 class="flex items-center gap-2 text-[10px] font-black text-app-3 uppercase tracking-widest mb-3">
+            <mat-icon class="icon-sm">supervisor_account</mat-icon>
+            Acudiente
+          </h3>
+
+          <div class="bg-surface-2 rounded-xl p-4 flex flex-col gap-3">
+
+            <!-- Nombre + badge Principal -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-theme flex items-center justify-center text-white font-black text-xs flex-shrink-0 select-none">
+                  {{ (d.acudiente.nombres ?? '?').charAt(0) }}{{ (d.acudiente.apellidos ?? '?').charAt(0) }}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-black text-app leading-tight truncate">
+                    {{ d.acudiente.apellidos }}, {{ d.acudiente.nombres }}
+                  </p>
+                  @if (d.acudiente.tipoDocumento && d.acudiente.documentoNumero) {
+                    <p class="text-[10px] font-medium text-app-3">
+                      {{ d.acudiente.tipoDocumento.codigo }} · {{ d.acudiente.documentoNumero }}
+                    </p>
+                  }
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-theme/15 text-theme-light flex-shrink-0">
+                Principal
+              </span>
+            </div>
+
+            <!-- Detalles acudiente -->
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-app">
+
+              @if (d.acudiente.telefono) {
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-2 text-xs font-semibold text-app-2">
+                  <mat-icon class="icon-sm">phone</mat-icon>
+                  {{ d.acudiente.telefono }}
+                </span>
+              }
+
+              @if (d.acudiente.email) {
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-2 text-xs font-semibold text-app-2">
+                  <mat-icon class="icon-sm">email</mat-icon>
+                  {{ d.acudiente.email }}
+                </span>
+              }
+
+              @if (d.acudiente.parentesco) {
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-surface-2 text-xs font-bold text-app border border-app">
+                  {{ d.acudiente.parentesco.nombre }}
+                </span>
+              }
+
+            </div>
+          </div>
+        </section>
+      }
+
+    </div>
+
+    <!-- ── FOOTER ─────────────────────────────────────────────── -->
+    <div class="px-6 py-4 border-t border-app flex gap-3 flex-shrink-0">
+      <button mat-stroked-button class="flex-1" (click)="cerrar()">Cerrar</button>
+      <button mat-raised-button color="primary" class="flex-1" (click)="onEditar()">
+        <mat-icon class="icon-sm">edit</mat-icon>
+        Editar
+      </button>
+    </div>
+
+  }
+
+</div>
